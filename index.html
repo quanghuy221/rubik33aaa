@@ -7,12 +7,12 @@
   <style>
     :root {
       --bg-base: #060a14;
-      --glass-bg: rgba(18, 28, 49, 0.58);
-      --glass-bg-strong: rgba(13, 20, 38, 0.86);
-      --glass-hover: rgba(30, 46, 78, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.16);
-      --chip-bg: rgba(9, 14, 28, 0.66);
+      --glass-bg: linear-gradient(145deg, rgba(24, 37, 66, 0.86), rgba(14, 22, 40, 0.84));
+      --glass-bg-strong: rgba(13, 20, 38, 0.92);
+      --glass-hover: rgba(34, 52, 88, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --chip-bg: rgba(9, 14, 28, 0.72);
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #38bdf8;
@@ -22,25 +22,25 @@
       --red: #ef4444;
       --yellow: #eab308;
       --purple: #a855f7;
-      --shadow-glass: 0 14px 36px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
+      --shadow-glass: 0 8px 22px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
       --ease-fluent: cubic-bezier(0.22, 1, 0.36, 1);
       --cubie: 44px;
     }
 
     body.light {
       --bg-base: #e7eff8;
-      --glass-bg: rgba(255, 255, 255, 0.7);
-      --glass-bg-strong: rgba(255, 255, 255, 0.92);
-      --glass-hover: rgba(255, 255, 255, 0.92);
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(244, 248, 255, 0.88));
+      --glass-bg-strong: rgba(255, 255, 255, 0.95);
+      --glass-hover: rgba(255, 255, 255, 0.98);
       --glass-border: rgba(15, 23, 42, 0.12);
       --glass-highlight: rgba(255, 255, 255, 0.96);
-      --chip-bg: rgba(241, 245, 249, 0.9);
+      --chip-bg: rgba(241, 245, 249, 0.92);
       --text: #0f172a;
       --text-muted: #475569;
       --primary: #0284c7;
       --primary-strong: #0284c7;
       --accent: #d97706;
-      --shadow-glass: 0 10px 28px -8px rgba(15, 23, 42, 0.15), inset 0 1px 0 var(--glass-highlight);
+      --shadow-glass: 0 6px 18px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 var(--glass-highlight);
     }
 
     @media (max-width: 600px) { :root { --cubie: 36px; } }
@@ -49,12 +49,22 @@
 
     body {
       font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-base);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(2, 132, 199, 0.28), transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(124, 58, 237, 0.24), transparent 45%),
+        radial-gradient(circle at 52% 45%, rgba(16, 185, 129, 0.12), transparent 50%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background 0.3s var(--ease-fluent), color 0.25s;
+    }
+
+    body.light {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 48%),
+        radial-gradient(circle at 88% 85%, rgba(168, 85, 247, 0.16), transparent 48%);
     }
 
     .ico {
@@ -64,25 +74,8 @@
       fill: none; flex-shrink: 0;
     }
 
-    .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-    .orb {
-      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.42;
-      will-change: transform; animation: floatOrb 22s ease-in-out infinite alternate;
-    }
-    body.light .orb { opacity: 0.3; }
-    .orb-1 { width: 48vw; height: 48vw; max-width: 580px; max-height: 580px; background: radial-gradient(circle, #0284c7, transparent 70%); top: -12%; left: -8%; }
-    .orb-2 { width: 44vw; height: 44vw; max-width: 540px; max-height: 540px; background: radial-gradient(circle, #7c3aed, transparent 70%); bottom: -14%; right: -8%; animation-delay: -7s; }
-    .orb-3 { width: 34vw; height: 34vw; max-width: 420px; max-height: 420px; background: radial-gradient(circle, #10b981, transparent 70%); top: 38%; left: 42%; opacity: 0.24; animation-delay: -13s; }
-    @keyframes floatOrb {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(32px, -26px, 0) scale(1.07); }
-    }
-    @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
-
     .glass {
       background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--shadow-glass);
     }
@@ -92,17 +85,16 @@
       position: fixed; inset: 0; z-index: 500;
       display: flex; align-items: center; justify-content: center; padding: 16px;
       overflow-y: auto;
-      background: rgba(5, 8, 18, 0.76);
-      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-      transition: opacity 0.32s var(--ease-fluent), visibility 0.32s;
+      background: rgba(5, 8, 18, 0.82);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.22s ease, visibility 0.22s;
     }
     .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .login-card {
       width: 100%; max-width: 500px; max-height: 94vh; overflow-y: auto;
       border-radius: 24px; padding: clamp(20px, 3.5vw, 30px);
       background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--glass-highlight);
-      animation: dialogPop 0.35s var(--ease-fluent);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
     }
     .login-hero { text-align: center; margin-bottom: 18px; }
     .login-badge {
@@ -124,9 +116,9 @@
       width: 100%; padding: 10px 13px; border-radius: 12px;
       border: 1px solid var(--glass-border); background: var(--chip-bg);
       color: var(--text); font-size: 0.93rem; font-family: inherit;
-      transition: border-color 0.18s, box-shadow 0.18s;
+      transition: border-color 0.15s;
     }
-    .fluent-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); }
+    .fluent-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.24); }
     .login-err {
       color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
       padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
@@ -140,7 +132,6 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 8px 11px; border-radius: 11px;
       background: var(--chip-bg); border: 1px solid var(--glass-border);
-      transition: border-color 0.15s, background 0.15s;
     }
     .profile-row:hover { border-color: var(--primary); }
     .profile-row.active-prof { border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
@@ -152,7 +143,7 @@
     header {
       position: sticky; top: 0; z-index: 100;
       background: var(--glass-bg-strong);
-      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--glass-border);
     }
     .nav-wrap {
@@ -175,13 +166,13 @@
     .tab-btn {
       border: 1px solid transparent; background: transparent; color: var(--text-muted);
       padding: 8px 13px; border-radius: 11px; font-weight: 600; font-size: 0.87rem;
-      cursor: pointer; white-space: nowrap; transition: all 0.2s var(--ease-fluent);
+      cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s;
       display: inline-flex; align-items: center; gap: 6px;
     }
     .tab-btn:hover { background: var(--glass-hover); color: var(--text); }
     .tab-btn.active {
       background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
-      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
     }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -194,32 +185,34 @@
     .user-pill:hover { border-color: var(--primary); }
 
     .fluent-btn {
-      border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text);
+      border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.75); color: var(--text);
       padding: 7px 13px; border-radius: 10px; cursor: pointer; font-size: 0.83rem; font-weight: 600;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.16s var(--ease-fluent), background 0.18s, border-color 0.18s;
+      transition: transform 0.14s var(--ease-fluent), background 0.15s, border-color 0.15s;
       white-space: nowrap;
     }
+    body.light .fluent-btn { background: rgba(255, 255, 255, 0.85); }
     .fluent-btn:active { transform: scale(0.96); }
     @media (hover: hover) {
-      .fluent-btn:hover { background: var(--glass-hover); border-color: rgba(56, 189, 248, 0.45); transform: translateY(-1px); }
+      .fluent-btn:hover { background: var(--glass-hover); border-color: rgba(56, 189, 248, 0.48); }
     }
-    .fluent-btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: rgba(255, 255, 255, 0.22); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32); }
+    .fluent-btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
     .fluent-btn.success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
     .fluent-btn.danger-soft { color: #f87171; border-color: rgba(239, 68, 68, 0.32); }
     .fluent-btn.danger-soft:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.6); }
 
     main { max-width: 1380px; margin: 0 auto; padding: clamp(14px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 84px; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: panelEnter 0.28s var(--ease-fluent); }
-    @keyframes panelEnter { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    .tab-panel.active { display: block; animation: panelEnter 0.2s var(--ease-fluent); }
+    @keyframes panelEnter { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
-    /* ==================== 3D RUBIK'S CUBE ENGINE ==================== */
+    /* ==================== 3D RUBIK'S CUBE ENGINE (SIÊU NHẸ) ==================== */
     .cube3d-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .cube3d-stage {
       width: calc(var(--cubie) * 4.5); height: calc(var(--cubie) * 4.5); perspective: 760px;
       display: flex; align-items: center; justify-content: center;
       cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      transform: translateZ(0);
     }
     .cube3d-stage:active { cursor: grabbing; }
     .cube3d-world { width: 0; height: 0; position: relative; transform-style: preserve-3d; will-change: transform; }
@@ -229,8 +222,8 @@
       margin-left: calc(var(--cubie) * -0.5); margin-top: calc(var(--cubie) * -0.5);
       transform-style: preserve-3d;
     }
-    .c-face { position: absolute; inset: 0; background: #0b0f19; border-radius: 6px; padding: 3px; backface-visibility: hidden; display: flex; }
-    .c-sticker { width: 100%; height: 100%; border-radius: 5px; box-shadow: inset 0 1px 2px rgba(255,255,255,0.48), inset 0 -1px 2px rgba(0,0,0,0.22); }
+    .c-face { position: absolute; inset: 0; background: #0b0f19; border-radius: 5px; padding: 2.5px; backface-visibility: hidden; display: flex; }
+    .c-sticker { width: 100%; height: 100%; border-radius: 4px; border: 1px solid rgba(0,0,0,0.18); }
     .c-face-U { transform: rotateX(90deg)  translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-D { transform: rotateX(-90deg) translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-F { transform: translateZ(calc(var(--cubie) * 0.5)); }
@@ -252,24 +245,26 @@
     .algo-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .algo-raw { font-family: 'JetBrains Mono', 'Cascadia Code', monospace; font-weight: 700; font-size: 0.94rem; color: var(--primary); letter-spacing: 0.02em; word-break: break-word; }
     .copy-btn {
-      border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted);
+      border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.75); color: var(--text-muted);
       font-size: 0.74rem; padding: 3px 9px; border-radius: 7px; cursor: pointer; font-weight: 600;
       display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
     }
+    body.light .copy-btn { background: #fff; }
     .copy-btn:hover { color: var(--text); border-color: var(--primary); }
 
     .moves-grid { display: flex; flex-wrap: wrap; gap: 5px; }
     .move-chip {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       min-width: 56px; padding: 5px 6px; border-radius: 9px;
-      background: var(--glass-bg); border: 1px solid var(--glass-border);
-      text-align: center; transition: transform 0.14s var(--ease-fluent), border-color 0.14s;
+      background: rgba(20, 31, 56, 0.85); border: 1px solid var(--glass-border);
+      text-align: center;
     }
+    body.light .move-chip { background: #ffffff; }
     .move-chip.active-step {
       border-color: var(--accent) !important; background: rgba(245, 158, 11, 0.24) !important;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); transform: translateY(-2px) scale(1.05);
     }
-    .move-chip.done-step { opacity: 0.5; }
+    .move-chip.done-step { opacity: 0.48; }
     .move-chip .m-sym { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.94rem; line-height: 1.15; }
     .move-chip .m-arrow { font-size: 0.85rem; line-height: 1.1; margin: 1px 0; }
     .move-chip .m-dir { font-size: 0.67rem; font-weight: 600; color: var(--text-muted); line-height: 1.15; white-space: nowrap; }
@@ -305,10 +300,10 @@
       min-height: clamp(270px, 44vh, 390px);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; text-align: center;
-      transition: border-color 0.16s, background 0.16s, transform 0.16s var(--ease-fluent);
+      transition: border-color 0.14s, background 0.14s;
     }
-    .timer-stage.state-holding { border-color: rgba(239, 68, 68, 0.85); background: rgba(239, 68, 68, 0.08); }
-    .timer-stage.state-ready { border-color: rgba(34, 197, 94, 0.85); background: rgba(34, 197, 94, 0.1); transform: scale(1.005); }
+    .timer-stage.state-holding { border-color: rgba(239, 68, 68, 0.85); background: rgba(239, 68, 68, 0.1); }
+    .timer-stage.state-ready { border-color: rgba(34, 197, 94, 0.85); background: rgba(34, 197, 94, 0.12); }
     .timer-stage.state-inspect { border-color: rgba(234, 179, 8, 0.85); }
 
     .timer-digits { font-family: 'JetBrains Mono', monospace; font-size: clamp(3.6rem, 11vw, 7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -328,18 +323,19 @@
     .solve-idx { color: var(--text-muted); font-size: 0.78rem; width: 30px; }
     .solve-time { font-family: 'JetBrains Mono', monospace; font-weight: 700; flex: 1; }
     .solve-btns { display: flex; gap: 4px; }
-    .mini-btn { border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted); font-size: 0.7rem; padding: 3px 7px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .mini-btn { border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.75); color: var(--text-muted); font-size: 0.7rem; padding: 3px 7px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    body.light .mini-btn { background: #fff; }
     .mini-btn:hover { color: var(--text); border-color: var(--primary); }
     .mini-btn.active-warn { background: rgba(245, 158, 11, 0.22); color: var(--accent); border-color: var(--accent); }
     .mini-btn.active-danger { background: rgba(239, 68, 68, 0.22); color: var(--red); border-color: var(--red); }
 
     .net-wrap { margin-top: 16px; display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 14px; }
 
-    /* ==================== LEARNING SECTIONS ==================== */
+    /* ==================== LEARNING SECTIONS (TỐI ƯU SCROLL 60FPS) ==================== */
     .section-hero {
       border-radius: 20px; padding: clamp(16px, 2.5vw, 24px); margin-bottom: 18px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.14));
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(168, 85, 247, 0.16));
     }
     .section-hero h1 { font-size: clamp(1.22rem, 2.5vw, 1.58rem); font-weight: 800; margin-bottom: 4px; }
     .section-hero p { color: var(--text-muted); font-size: 0.92rem; max-width: 780px; }
@@ -350,27 +346,35 @@
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .search-input {
-      background: var(--glass-bg); backdrop-filter: blur(12px);
+      background: rgba(20, 31, 56, 0.85);
       border: 1px solid var(--glass-border); color: var(--text);
       padding: 9px 14px; border-radius: 12px; font-size: 0.9rem;
       min-width: 220px; flex: 1; max-width: 340px;
     }
+    body.light .search-input { background: #fff; }
     .search-input:focus { outline: none; border-color: var(--primary); }
 
     .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill-btn {
-      border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted);
+      border: 1px solid var(--glass-border); background: rgba(20, 31, 56, 0.78); color: var(--text-muted);
       padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      transition: all 0.16s var(--ease-fluent);
     }
+    body.light .pill-btn { background: rgba(255,255,255,0.85); }
     .pill-btn:hover { color: var(--text); background: var(--glass-hover); }
-    .pill-btn.active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35); }
+    .pill-btn.active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: transparent; }
 
     .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 365px), 1fr)); gap: 16px; }
-    .case-card { border-radius: 18px; padding: 16px; display: flex; flex-direction: column; transition: transform 0.22s var(--ease-fluent), border-color 0.2s; }
-    @media (hover: hover) { .case-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.45); } }
-    .case-card.learned { border-color: rgba(34, 197, 94, 0.55); background: linear-gradient(180deg, rgba(34, 197, 94, 0.1), var(--glass-bg) 55%); }
-    .case-card.selected-queue { border-color: rgba(245, 158, 11, 0.78); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25), var(--shadow-glass); }
+    .case-card {
+      border-radius: 18px; padding: 16px; display: flex; flex-direction: column;
+      content-visibility: auto;
+      contain-intrinsic-size: 270px;
+      contain: layout style;
+      transition: border-color 0.15s;
+    }
+    @media (hover: hover) { .case-card:hover { border-color: rgba(56, 189, 248, 0.45); } }
+    .case-card.learned { border-color: rgba(34, 197, 94, 0.6); background: linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(16, 26, 46, 0.86) 55%); }
+    body.light .case-card.learned { background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), #ffffff 55%); }
+    .case-card.selected-queue { border-color: rgba(245, 158, 11, 0.85); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
 
     .case-top { display: flex; gap: 12px; align-items: flex-start; }
     .case-svg-wrap {
@@ -391,7 +395,8 @@
     .learn-toggle { margin-left: auto; border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text-muted); border-radius: 8px; padding: 3px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .learn-toggle.done { background: var(--green); color: #fff; border-color: var(--green); }
 
-    .group-divider { grid-column: 1 / -1; margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 4px solid var(--primary); font-weight: 800; font-size: 0.98rem; }
+    .group-divider { grid-column: 1 / -1; margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: rgba(20, 31, 56, 0.75); border: 1px solid var(--glass-border); border-left: 4px solid var(--primary); font-weight: 800; font-size: 0.98rem; }
+    body.light .group-divider { background: rgba(255, 255, 255, 0.85); }
 
     /* Beginner */
     .part-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
@@ -407,33 +412,29 @@
     .floating-queue-bar {
       position: fixed; bottom: 18px; left: 50%; transform: translate3d(-50%, 120px, 0); z-index: 150;
       padding: 10px 16px; border-radius: 999px; background: var(--glass-bg-strong);
-      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      transition: transform 0.32s var(--ease-fluent); max-width: 94vw;
+      transition: transform 0.24s var(--ease-fluent); max-width: 94vw;
     }
     .floating-queue-bar.visible { transform: translate3d(-50%, 0, 0); }
 
     /* ==================== MODALS ==================== */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 300;
-      background: rgba(5, 8, 18, 0.72);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(5, 8, 18, 0.76);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       display: none; align-items: center; justify-content: center;
       padding: 12px; overflow-y: auto;
     }
-    .modal-backdrop.open { display: flex; animation: fadeBackdrop 0.2s ease; }
-    @keyframes fadeBackdrop { from { opacity: 0; } to { opacity: 1; } }
+    .modal-backdrop.open { display: flex; }
 
     .practice-dialog, .changelog-dialog {
       width: 100%; max-width: 930px; max-height: 94vh; overflow-y: auto;
       border-radius: 24px; padding: clamp(16px, 2.8vw, 26px);
-      background: var(--glass-bg-strong); backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
-      border: 1px solid var(--glass-border); box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--glass-highlight);
-      animation: dialogPop 0.28s var(--ease-fluent);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border); box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
     }
     .changelog-dialog { max-width: 640px; }
-    @keyframes dialogPop { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 
     .practice-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--glass-border); }
     .practice-main-grid { display: grid; grid-template-columns: 275px 1fr; gap: 16px; margin-top: 14px; align-items: start; }
@@ -451,7 +452,6 @@
       border-radius: 16px; padding: 14px; text-align: center;
       background: rgba(14, 165, 233, 0.09); border: 1px solid var(--glass-border);
       user-select: none; -webkit-user-select: none; cursor: pointer; margin-bottom: 12px;
-      transition: background 0.15s, border-color 0.15s;
     }
     .practice-timer-box.holding { border-color: var(--red); background: rgba(239, 68, 68, 0.12); }
     .practice-timer-box.ready { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
@@ -479,7 +479,7 @@
       padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.88rem;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
       opacity: 0; pointer-events: none; transform: translate3d(0, 12px, 0);
-      transition: all 0.22s var(--ease-fluent); z-index: 999;
+      transition: opacity 0.2s, transform 0.2s; z-index: 999;
     }
     .toast.show { opacity: 1; transform: translate3d(0, 0, 0); }
 
@@ -492,12 +492,6 @@
   </style>
 </head>
 <body>
-  <div class="ambient-bg">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-
   <!-- TRANG ĐĂNG NHẬP ĐẦU TIÊN (TỰ VIẾT HOA & LỌC HỒ SƠ) -->
   <div class="login-overlay" id="login-overlay">
     <div class="login-card">
@@ -539,7 +533,6 @@
         </button>
       </form>
 
-      <!-- Phần Lọc & Chọn Nhanh Hồ Sơ Đã Đăng Nhập -->
       <div class="saved-profiles-box" id="saved-profiles-box" style="display:none;">
         <div class="saved-profiles-head">
           <span>Hồ sơ đã lưu (<span id="saved-profiles-count">0</span>)</span>
@@ -1039,11 +1032,8 @@
     window.removeSavedProfile = function(pid) {
       savedProfiles = savedProfiles.filter(p => p.id !== pid);
       localStorage.setItem("cm_profiles", JSON.stringify(savedProfiles));
-      if (userProfile && userProfile.id === pid) {
-        logoutProfile(false);
-      } else {
-        renderSavedProfilesList();
-      }
+      if (userProfile && userProfile.id === pid) logoutProfile(false);
+      else renderSavedProfilesList();
     };
 
     function logoutProfile(notify = true) {
@@ -1094,11 +1084,11 @@
         errEl.style.display = "block"; inpName.focus(); return;
       }
       if (className.length < 1) {
-        errEl.textContent = "Vui lòng nhập tên Lớp hợp lệ (VD: 10A1).";
+        errEl.textContent = "Vui lòng nhập tên Lớp hợp lệ (VD: 7A4).";
         errEl.style.display = "block"; inpClass.focus(); return;
       }
       if (school.length < 3) {
-        errEl.textContent = "Vui lòng nhập đầy đủ tên Trường (VD: THPT Chu Văn An).";
+        errEl.textContent = "Vui lòng nhập đầy đủ tên Trường (VD: THCS Phong Phú).";
         errEl.style.display = "block"; inpSchool.focus(); return;
       }
       errEl.style.display = "none";
@@ -1118,15 +1108,17 @@
       loginOverlay.classList.remove("hidden");
     });
 
+    let toastTimeout = null;
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1800);
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
     // =========================================================================
-    // 2. DỊCH KÝ HIỆU -> HƯỚNG XOAY TIẾNG VIỆT (KHÔNG EMOJI)
+    // 2. DỊCH KÝ HIỆU -> HƯỚNG XOAY TIẾNG VIỆT
     // =========================================================================
     const MOVE_DICT = {
       "R":   { arrow: "↑",  dir: "Phải lên",     face: "R" },
@@ -1203,26 +1195,13 @@
           if (idx === highlightIdx) cls += " active-step";
           else if (idx < highlightIdx) cls += " done-step";
         }
-        return `<div class="${cls}">
-          <span class="m-sym">${raw}</span>
-          <span class="m-arrow">${info.arrow}</span>
-          <span class="m-dir">${info.dir}</span>
-        </div>`;
+        return `<div class="${cls}"><span class="m-sym">${raw}</span><span class="m-arrow">${info.arrow}</span><span class="m-dir">${info.dir}</span></div>`;
       }).join("");
     }
 
     function renderAlgoBox(algStr, label = "", highlightIdx = -1) {
       const escaped = algStr.replace(/"/g, "&quot;");
-      return `<div class="algo-box">
-        <div class="algo-header">
-          <div>
-            ${label ? `<span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-right:6px;">${label}</span>` : ""}
-            <span class="algo-raw">${algStr}</span>
-          </div>
-          <button class="copy-btn" onclick="copyAlgo('${escaped}', this)">Sao chép</button>
-        </div>
-        <div class="moves-grid">${renderMovesChips(algStr, highlightIdx)}</div>
-      </div>`;
+      return `<div class="algo-box"><div class="algo-header"><div>${label ? `<span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-right:6px;">${label}</span>` : ""}<span class="algo-raw">${algStr}</span></div><button class="copy-btn" onclick="copyAlgo('${escaped}', this)">Sao chép</button></div><div class="moves-grid">${renderMovesChips(algStr, highlightIdx)}</div></div>`;
     }
 
     window.copyAlgo = function(text, btn) {
@@ -1392,14 +1371,14 @@
           if (cam === "top") { this.rotX = -26; this.rotY = -36; }
           else if (cam === "white") { this.rotX = 34; this.rotY = -36; }
           else if (cam === "back") { this.rotX = -26; this.rotY = 144; }
-          this.world.style.transition = "transform 0.35s cubic-bezier(0.22,1,0.36,1)";
+          this.world.style.transition = "transform 0.3s cubic-bezier(0.22,1,0.36,1)";
           this.updateCamera();
-          setTimeout(() => { if (this.world) this.world.style.transition = ""; }, 360);
+          setTimeout(() => { if (this.world) this.world.style.transition = ""; }, 310);
         });
         wrap.appendChild(camBar);
         this.el.appendChild(wrap);
 
-        let dragging = false, lx = 0, ly = 0;
+        let dragging = false, lx = 0, ly = 0, dragRaf = null;
         stage.addEventListener("pointerdown", e => {
           dragging = true; lx = e.clientX; ly = e.clientY;
           this.world.style.transition = "";
@@ -1410,7 +1389,9 @@
           this.rotY += (e.clientX - lx) * 0.65;
           this.rotX = Math.max(-85, Math.min(85, this.rotX - (e.clientY - ly) * 0.65));
           lx = e.clientX; ly = e.clientY;
-          this.updateCamera();
+          if (!dragRaf) {
+            dragRaf = requestAnimationFrame(() => { dragRaf = null; this.updateCamera(); });
+          }
         });
         const stopDrag = () => { dragging = false; };
         stage.addEventListener("pointerup", stopDrag);
@@ -1441,7 +1422,7 @@
         this.animating = false;
       }
 
-      animateMove(rawToken, duration = 260) {
+      animateMove(rawToken, duration = 240) {
         return new Promise(resolve => {
           const t = normalizeToken(rawToken);
           if (!t) { resolve(); return; }
@@ -1799,12 +1780,25 @@
     ];
 
     // =========================================================================
-    // 6. QUẢN LÝ TIẾN ĐỘ ĐÃ THUỘC & PHÒNG HỌC 3D (TÁCH RIÊNG THEO HỒ SƠ)
+    // 6. QUẢN LÝ TIẾN ĐỘ ĐÃ THUỘC & RENDER LƯỜI THEO TAB (SIÊU MƯỢT)
     // =========================================================================
     let learnedSet = new Set();
     let practiceStats = {};
     let solves = [];
     let selectedQueueKeys = new Set();
+    let activeTab = "timer";
+    const dirtyTabs = { beginner: true, f2l: true, oll: true, pll: true };
+
+    function renderActiveTabIfNeeded() {
+      if (activeTab === "beginner" && dirtyTabs.beginner) { renderBeginner(); dirtyTabs.beginner = false; }
+      else if (activeTab === "f2l" && dirtyTabs.f2l) { renderCaseGrid("f2l", F2L_CASES, "f2l-grid", "f2l-search"); dirtyTabs.f2l = false; }
+      else if (activeTab === "oll" && dirtyTabs.oll) { renderCaseGrid("oll", OLL_CASES, "oll-grid", "oll-search"); dirtyTabs.oll = false; }
+      else if (activeTab === "pll" && dirtyTabs.pll) { renderCaseGrid("pll", PLL_CASES, "pll-grid", "pll-search"); dirtyTabs.pll = false; }
+    }
+
+    function markAllCaseTabsDirty() {
+      dirtyTabs.beginner = true; dirtyTabs.f2l = true; dirtyTabs.oll = true; dirtyTabs.pll = true;
+    }
 
     function loadUserScopedData() {
       const lKey = getProfileStorageKey("cm_learned");
@@ -1816,8 +1810,8 @@
       selectedQueueKeys.clear();
       document.getElementById("floating-queue-bar").classList.remove("visible");
       updateProgressCounts();
-      renderBeginner();
-      renderAllCaseGrids();
+      markAllCaseTabsDirty();
+      renderActiveTabIfNeeded();
       updateTimerUI();
     }
 
@@ -1831,12 +1825,34 @@
       if (pKey) localStorage.setItem(pKey, JSON.stringify(practiceStats));
     }
 
+    // Cập nhật đúng thẻ bị bấm tại chỗ -> không vẽ lại toàn bộ danh sách!
     window.toggleLearned = function(key) {
-      if (learnedSet.has(key)) learnedSet.delete(key);
-      else learnedSet.add(key);
+      const isNowDone = !learnedSet.has(key);
+      if (isNowDone) learnedSet.add(key);
+      else learnedSet.delete(key);
       saveLearned();
-      renderBeginner();
-      renderAllCaseGrids();
+
+      const [type] = key.split("-");
+      if (type === "f2l" || type === "oll" || type === "pll") {
+        if (currentFilters[type] === "unlearned") {
+          dirtyTabs[type] = true;
+          renderActiveTabIfNeeded();
+          return;
+        }
+      }
+
+      document.querySelectorAll(`.case-card[data-case-key="${key}"]`).forEach(card => {
+        card.classList.toggle("learned", isNowDone);
+        const btn = card.querySelector(".learn-toggle");
+        if (btn) {
+          btn.classList.toggle("done", isNowDone);
+          btn.textContent = isNowDone ? "Đã thuộc" : "Đã thuộc?";
+        }
+      });
+
+      if (type !== activeTab && !(type === "beg" && activeTab === "beginner")) {
+        dirtyTabs[type === "beg" ? "beginner" : type] = true;
+      }
     };
 
     function updateProgressCounts() {
@@ -1856,20 +1872,29 @@
     }
 
     window.toggleQueueSelect = function(key) {
-      if (selectedQueueKeys.has(key)) selectedQueueKeys.delete(key);
-      else selectedQueueKeys.add(key);
+      const isNowQueued = !selectedQueueKeys.has(key);
+      if (isNowQueued) selectedQueueKeys.add(key);
+      else selectedQueueKeys.delete(key);
+
       const bar = document.getElementById("floating-queue-bar");
       document.getElementById("queue-count").textContent = selectedQueueKeys.size;
       bar.classList.toggle("visible", selectedQueueKeys.size > 0);
-      renderBeginner();
-      renderAllCaseGrids();
+
+      document.querySelectorAll(`.case-card[data-case-key="${key}"]`).forEach(card => {
+        card.classList.toggle("selected-queue", isNowQueued);
+        const cb = card.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = isNowQueued;
+      });
     };
 
     document.getElementById("clear-queue-btn").addEventListener("click", () => {
       selectedQueueKeys.clear();
       document.getElementById("floating-queue-bar").classList.remove("visible");
-      renderBeginner();
-      renderAllCaseGrids();
+      document.querySelectorAll(".case-card.selected-queue").forEach(card => {
+        card.classList.remove("selected-queue");
+        const cb = card.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = false;
+      });
     });
     document.getElementById("start-queue-btn").addEventListener("click", () => {
       const keys = [...selectedQueueKeys];
@@ -1981,7 +2006,7 @@
       if (pStepIdx >= pTokens.length) return;
       const tok = pTokens[pStepIdx];
       updatePracticeStepUI();
-      await practiceCube3D.animateMove(tok, 260);
+      await practiceCube3D.animateMove(tok, 240);
       pStepIdx++;
       updatePracticeStepUI();
     }
@@ -1989,7 +2014,7 @@
       if (pStepIdx <= 0) return;
       pPlaying = false;
       pStepIdx--;
-      await practiceCube3D.animateMove(invertAlg(pTokens[pStepIdx]), 220);
+      await practiceCube3D.animateMove(invertAlg(pTokens[pStepIdx]), 200);
       updatePracticeStepUI();
     }
     async function togglePlay3D() {
@@ -1999,7 +2024,7 @@
       updatePracticeStepUI();
       while (pPlaying && pStepIdx < pTokens.length && practiceModalOpen) {
         await stepForward3D();
-        if (pPlaying && pStepIdx < pTokens.length) await new Promise(r => setTimeout(r, 150));
+        if (pPlaying && pStepIdx < pTokens.length) await new Promise(r => setTimeout(r, 120));
       }
       pPlaying = false;
       updatePracticeStepUI();
@@ -2143,7 +2168,7 @@
           const isDone = learnedSet.has(key);
           const isQueued = selectedQueueKeys.has(key);
           html += `
-            <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}">
+            <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}" data-case-key="${key}">
               <div class="case-top">
                 <div class="case-svg-wrap">${getSvg("beg", c.id, c.alg, c)}</div>
                 <div class="case-meta">
@@ -2217,7 +2242,7 @@
         const isDone = learnedSet.has(key);
         const isQueued = selectedQueueKeys.has(key);
         html += `
-          <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}">
+          <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}" data-case-key="${key}">
             <div class="case-top">
               <div class="case-svg-wrap">${getSvg(type, c.id, c.alg)}</div>
               <div class="case-meta">
@@ -2247,28 +2272,39 @@
       grid.innerHTML = html;
     }
 
-    function renderAllCaseGrids() {
-      renderCaseGrid("f2l", F2L_CASES, "f2l-grid", "f2l-search");
-      renderCaseGrid("oll", OLL_CASES, "oll-grid", "oll-search");
-      renderCaseGrid("pll", PLL_CASES, "pll-grid", "pll-search");
+    function debounce(fn, delay = 140) {
+      let timer;
+      return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); };
     }
 
+    const CASE_MAP = {
+      f2l: [F2L_CASES, "f2l-grid", "f2l-search"],
+      oll: [OLL_CASES, "oll-grid", "oll-search"],
+      pll: [PLL_CASES, "pll-grid", "pll-search"]
+    };
+
     ["f2l", "oll", "pll"].forEach(type => {
-      document.getElementById(`${type}-search`).addEventListener("input", renderAllCaseGrids);
+      const [data, gId, sId] = CASE_MAP[type];
+      document.getElementById(sId).addEventListener("input", debounce(() => {
+        renderCaseGrid(type, data, gId, sId);
+        dirtyTabs[type] = false;
+      }, 130));
       document.getElementById(`${type}-filters`).addEventListener("click", e => {
         const btn = e.target.closest(".pill-btn");
         if (!btn) return;
         document.querySelectorAll(`#${type}-filters .pill-btn`).forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilters[type] = btn.dataset.filter;
-        renderAllCaseGrids();
+        renderCaseGrid(type, data, gId, sId);
+        dirtyTabs[type] = false;
       });
     });
 
     document.getElementById("oll-sort-btn").addEventListener("click", () => {
       ollSortByNum = !ollSortByNum;
       document.getElementById("oll-sort-lbl").textContent = ollSortByNum ? "Số 1 đến 57" : "Theo nhóm";
-      renderAllCaseGrids();
+      renderCaseGrid("oll", OLL_CASES, "oll-grid", "oll-search");
+      dirtyTabs.oll = false;
     });
 
     // =========================================================================
@@ -2332,7 +2368,7 @@
       document.getElementById("stat-ao5").textContent = calcAoN(solves, 5);
       document.getElementById("stat-ao12").textContent = calcAoN(solves, 12);
 
-      document.getElementById("solve-list").innerHTML = solves.map((s, idx) => `
+      document.getElementById("solve-list").innerHTML = solves.slice(0, 80).map((s, idx) => `
         <div class="solve-item">
           <span class="solve-idx">#${solves.length - idx}</span>
           <span class="solve-time" title="${s.scramble}">${formatSolveDisplay(s)}</span>
@@ -2363,7 +2399,7 @@
         if (rem > 0) digitsEl.textContent = Math.ceil(rem);
         else if (elapsed <= 17) { digitsEl.textContent = "+2"; pendingPenalty = "+2"; }
         else { digitsEl.textContent = "DNF"; pendingPenalty = "DNF"; }
-      }, 80);
+      }, 100);
     }
 
     function beginHold() {
@@ -2407,8 +2443,6 @@
       setNewScramble(); updateTimerUI();
     }
 
-    function isTimerTabActive() { return document.getElementById("tab-timer").classList.contains("active"); }
-
     window.addEventListener("keydown", e => {
       if (!loginOverlay.classList.contains("hidden")) return;
       if (changelogOpen) { if (e.key === "Escape") closeChangelog(); return; }
@@ -2419,7 +2453,7 @@
         if (e.code === "Space") { e.preventDefault(); if (!e.repeat && performance.now() >= pBlockRelease && pTimerState === "idle") pBeginHold(); }
         return;
       }
-      if (!isTimerTabActive()) return;
+      if (activeTab !== "timer") return;
       if (timerState === "running") { e.preventDefault(); stopTimer(); return; }
       if (e.code === "Space") {
         e.preventDefault();
@@ -2435,7 +2469,7 @@
         if (e.code === "Space" && (pTimerState === "holding" || pTimerState === "ready")) { e.preventDefault(); pReleaseHold(); }
         return;
       }
-      if (!isTimerTabActive()) return;
+      if (activeTab !== "timer") return;
       if (e.code === "Space" && (timerState === "holding" || timerState === "ready")) { e.preventDefault(); releaseHold(); }
     });
 
@@ -2466,14 +2500,16 @@
     document.getElementById("last-del-btn").addEventListener("click", () => { deleteSolve(0); digitsEl.textContent = solves[0] ? formatSolveDisplay(solves[0]) : "0.00"; });
 
     // =========================================================================
-    // 9. ĐIỀU HƯỚNG TAB, THEME & KHỞI TẠO
+    // 9. ĐIỀU HƯỚNG TAB (LAZY RENDER), THEME & KHỞI TẠO
     // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        document.getElementById(`tab-${activeTab}`).classList.add("active");
+        renderActiveTabIfNeeded();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
