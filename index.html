@@ -64,7 +64,6 @@
       fill: none; flex-shrink: 0;
     }
 
-    /* Ambient Fluent Background */
     .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
     .orb {
       position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.42;
@@ -88,40 +87,66 @@
       box-shadow: var(--shadow-glass);
     }
 
-    /* ==================== LOGIN SCREEN ==================== */
+    /* ==================== LOGIN SCREEN & PROFILE FILTER ==================== */
     .login-overlay {
       position: fixed; inset: 0; z-index: 500;
-      display: flex; align-items: center; justify-content: center; padding: 18px;
-      background: rgba(5, 8, 18, 0.74);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      overflow-y: auto;
+      background: rgba(5, 8, 18, 0.76);
       backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
       transition: opacity 0.32s var(--ease-fluent), visibility 0.32s;
     }
     .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .login-card {
-      width: 100%; max-width: 450px; border-radius: 24px; padding: clamp(22px, 4vw, 34px);
+      width: 100%; max-width: 500px; max-height: 94vh; overflow-y: auto;
+      border-radius: 24px; padding: clamp(20px, 3.5vw, 30px);
       background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--glass-highlight);
       animation: dialogPop 0.35s var(--ease-fluent);
     }
-    .login-hero { text-align: center; margin-bottom: 22px; }
+    .login-hero { text-align: center; margin-bottom: 18px; }
     .login-badge {
       display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.32);
-      color: var(--primary); font-size: 0.78rem; font-weight: 700; margin-bottom: 12px;
+      color: var(--primary); font-size: 0.78rem; font-weight: 700; margin-bottom: 10px;
       letter-spacing: 0.03em; text-transform: uppercase;
     }
-    .login-hero h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-    .login-hero p { font-size: 0.89rem; color: var(--text-muted); margin-top: 5px; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); }
+    .login-hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .login-hero p { font-size: 0.87rem; color: var(--text-muted); margin-top: 4px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: var(--text-muted);
+    }
+    .form-hint { font-size: 0.72rem; font-weight: 600; color: var(--primary); }
     .fluent-input {
-      width: 100%; padding: 11px 14px; border-radius: 12px;
+      width: 100%; padding: 10px 13px; border-radius: 12px;
       border: 1px solid var(--glass-border); background: var(--chip-bg);
-      color: var(--text); font-size: 0.94rem; font-family: inherit;
+      color: var(--text); font-size: 0.93rem; font-family: inherit;
       transition: border-color 0.18s, box-shadow 0.18s;
     }
     .fluent-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); }
-    .login-err { color: #f87171; font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .login-err {
+      color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 10px; display: none;
+    }
+
+    .saved-profiles-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--glass-border); }
+    .saved-profiles-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .profiles-list { margin-top: 8px; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .profile-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 11px;
+      background: var(--chip-bg); border: 1px solid var(--glass-border);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .profile-row:hover { border-color: var(--primary); }
+    .profile-row.active-prof { border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
+    .profile-info { flex: 1; min-width: 0; cursor: pointer; }
+    .profile-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-sub { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ==================== HEADER ==================== */
     header {
@@ -181,6 +206,8 @@
     }
     .fluent-btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: rgba(255, 255, 255, 0.22); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32); }
     .fluent-btn.success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+    .fluent-btn.danger-soft { color: #f87171; border-color: rgba(239, 68, 68, 0.32); }
+    .fluent-btn.danger-soft:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.6); }
 
     main { max-width: 1380px; margin: 0 auto; padding: clamp(14px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 84px; }
     .tab-panel { display: none; }
@@ -202,14 +229,8 @@
       margin-left: calc(var(--cubie) * -0.5); margin-top: calc(var(--cubie) * -0.5);
       transform-style: preserve-3d;
     }
-    .c-face {
-      position: absolute; inset: 0; background: #0b0f19; border-radius: 6px; padding: 3px;
-      backface-visibility: hidden; display: flex;
-    }
-    .c-sticker {
-      width: 100%; height: 100%; border-radius: 5px;
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.48), inset 0 -1px 2px rgba(0,0,0,0.22);
-    }
+    .c-face { position: absolute; inset: 0; background: #0b0f19; border-radius: 6px; padding: 3px; backface-visibility: hidden; display: flex; }
+    .c-sticker { width: 100%; height: 100%; border-radius: 5px; box-shadow: inset 0 1px 2px rgba(255,255,255,0.48), inset 0 -1px 2px rgba(0,0,0,0.22); }
     .c-face-U { transform: rotateX(90deg)  translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-D { transform: rotateX(-90deg) translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-F { transform: translateZ(calc(var(--cubie) * 0.5)); }
@@ -393,7 +414,7 @@
     }
     .floating-queue-bar.visible { transform: translate3d(-50%, 0, 0); }
 
-    /* ==================== MODALS (PRACTICE + CHANGELOG) ==================== */
+    /* ==================== MODALS ==================== */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 300;
       background: rgba(5, 8, 18, 0.72);
@@ -439,7 +460,6 @@
     .ready .p-digits { color: var(--green); }
     .solution-blur.hidden-sol .algo-raw, .solution-blur.hidden-sol .moves-grid { filter: blur(8px); user-select: none; opacity: 0.35; pointer-events: none; }
 
-    /* Changelog Timeline Cards */
     .cl-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
     .cl-item { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px 16px; }
     .cl-item.cl-latest {
@@ -478,31 +498,57 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- TRANG ĐĂNG NHẬP ĐẦU TIÊN -->
+  <!-- TRANG ĐĂNG NHẬP ĐẦU TIÊN (TỰ VIẾT HOA & LỌC HỒ SƠ) -->
   <div class="login-overlay" id="login-overlay">
-    <form class="login-card" id="login-form">
-      <div class="login-hero">
-        <div class="login-badge">CubeMaster 3D • Fluent Glass</div>
-        <h1>Đăng Nhập Học Giải Rubik 3D</h1>
-        <p>Nhập Tên, Lớp và Trường của bạn để lưu tiến độ học công thức và thành tích bấm giây cá nhân</p>
+    <div class="login-card">
+      <form id="login-form">
+        <div class="login-hero">
+          <div class="login-badge">CubeMaster 3D • Fluent Glass</div>
+          <h1>Đăng Nhập Học Giải Rubik 3D</h1>
+          <p>Họ tên, Lớp và Trường tự động viết hoa chuẩn và lọc ký tự hợp lệ</p>
+        </div>
+
+        <div class="form-group">
+          <label for="inp-name">
+            <span>Họ và Tên</span>
+            <span class="form-hint">Tự viết hoa chữ cái đầu</span>
+          </label>
+          <input type="text" id="inp-name" class="fluent-input" placeholder="Ví dụ: nguyễn minh anh" autocomplete="name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="inp-class">
+            <span>Lớp</span>
+            <span class="form-hint">Tự viết HOA toàn bộ</span>
+          </label>
+          <input type="text" id="inp-class" class="fluent-input" placeholder="Ví dụ: 10a1" required />
+        </div>
+
+        <div class="form-group">
+          <label for="inp-school">
+            <span>Trường</span>
+            <span class="form-hint">Tự viết hoa chuẩn (THPT, THCS...)</span>
+          </label>
+          <input type="text" id="inp-school" class="fluent-input" placeholder="Ví dụ: thpt chu văn an" required />
+        </div>
+
+        <div class="login-err" id="login-err"></div>
+
+        <button type="submit" class="fluent-btn primary" style="width:100%;padding:12px;font-size:0.96rem;margin-top:4px;">
+          Vào Học & Giải Rubik 3D
+        </button>
+      </form>
+
+      <!-- Phần Lọc & Chọn Nhanh Hồ Sơ Đã Đăng Nhập -->
+      <div class="saved-profiles-box" id="saved-profiles-box" style="display:none;">
+        <div class="saved-profiles-head">
+          <span>Hồ sơ đã lưu (<span id="saved-profiles-count">0</span>)</span>
+          <button type="button" class="mini-btn" id="close-login-if-logged" style="display:none;">Quay lại</button>
+        </div>
+        <input type="text" id="profile-filter-inp" class="fluent-input" style="padding:8px 11px;font-size:0.84rem;" placeholder="Lọc hồ sơ theo Tên, Lớp hoặc Trường..." />
+        <div class="profiles-list" id="profiles-list"></div>
       </div>
-      <div class="form-group">
-        <label for="inp-name">Họ và Tên</label>
-        <input type="text" id="inp-name" class="fluent-input" placeholder="Ví dụ: Nguyễn Minh Anh" required />
-      </div>
-      <div class="form-group">
-        <label for="inp-class">Lớp</label>
-        <input type="text" id="inp-class" class="fluent-input" placeholder="Ví dụ: 10A1" required />
-      </div>
-      <div class="form-group">
-        <label for="inp-school">Trường</label>
-        <input type="text" id="inp-school" class="fluent-input" placeholder="Ví dụ: THPT Chu Văn An" required />
-      </div>
-      <div class="login-err" id="login-err">Vui lòng nhập đầy đủ Họ tên, Lớp và Trường.</div>
-      <button type="submit" class="fluent-btn primary" style="width:100%;padding:12px;font-size:0.96rem;margin-top:6px;">
-        Vào Học & Giải Rubik 3D
-      </button>
-    </form>
+    </div>
   </div>
 
   <!-- HEADER -->
@@ -541,9 +587,13 @@
           <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span id="header-cl-ver">Cập nhật</span>
         </button>
-        <button class="user-pill" id="edit-profile-btn" title="Đổi Tên / Lớp / Trường">
+        <button class="user-pill" id="edit-profile-btn" title="Đổi / Lọc tài khoản đăng nhập">
           <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span id="header-user-info">Đăng nhập</span>
+        </button>
+        <button class="fluent-btn danger-soft" id="logout-btn" title="Đăng xuất tài khoản hiện tại" style="display:none;">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Đăng xuất
         </button>
         <button class="fluent-btn" id="toggle-dirs-btn" title="Bật/Tắt hướng xoay tiếng Việt">
           Hướng xoay: <strong id="dirs-status">BẬT</strong>
@@ -735,7 +785,7 @@
     <button class="fluent-btn" id="clear-queue-btn">Bỏ chọn</button>
   </div>
 
-  <!-- CHANGELOG MODAL (TỰ ĐỘNG LẤY TỪ app.js) -->
+  <!-- CHANGELOG MODAL (LẤY TỪ app.js) -->
   <div class="modal-backdrop" id="changelog-modal">
     <div class="changelog-dialog">
       <div class="practice-head">
@@ -746,16 +796,14 @@
         </div>
         <button class="fluent-btn" id="cl-close-x">Đóng</button>
       </div>
-
       <div class="cl-list" id="changelog-list"></div>
-
       <div style="display:flex;justify-content:flex-end;margin-top:16px;">
         <button class="fluent-btn primary" id="cl-ok-btn" style="padding:9px 22px;">Đã hiểu, bắt đầu học</button>
       </div>
     </div>
   </div>
 
-  <!-- PRACTICE STUDIO MODAL WITH LIVE 3D RUBIK'S CUBE -->
+  <!-- PRACTICE STUDIO MODAL -->
   <div class="modal-backdrop" id="practice-modal">
     <div class="practice-dialog">
       <div class="practice-head">
@@ -832,7 +880,7 @@
 
   <script>
     // =========================================================================
-    // 1. QUẢN LÝ CHANGELOG (LẤY TỪ app.js) & ĐĂNG NHẬP
+    // 1. CHANGELOG (TỪ app.js) & ĐĂNG NHẬP / ĐĂNG XUẤT / LỌC HỒ SƠ
     // =========================================================================
     const ACTIVE_CHANGELOG = (typeof CHANGELOG_LIST !== "undefined" && Array.isArray(CHANGELOG_LIST) && CHANGELOG_LIST.length)
       ? CHANGELOG_LIST
@@ -842,7 +890,7 @@
           tag: "Chưa nạp app.js",
           title: "Chưa tìm thấy file app.js cùng thư mục",
           items: [
-            "-- Hãy tạo file app.js đặt chung thư mục với index.html.",
+            "-- Hãy đặt file app.js chung thư mục với index.html.",
             "-- Trong app.js khai báo biến var CHANGELOG_LIST = [ ... ]; để hiển thị tại đây."
           ]
         }];
@@ -854,7 +902,6 @@
       const listEl = document.getElementById("changelog-list");
       const latestVer = ACTIVE_CHANGELOG[0]?.version || "Mới";
       document.getElementById("header-cl-ver").textContent = `Cập nhật (${latestVer})`;
-
       listEl.innerHTML = ACTIVE_CHANGELOG.map((entry, idx) => `
         <div class="cl-item ${idx === 0 ? "cl-latest" : ""}">
           <div class="cl-meta">
@@ -863,60 +910,211 @@
             ${entry.tag ? `<span class="cl-tag">${entry.tag}</span>` : ""}
           </div>
           <div class="cl-title">${entry.title}</div>
-          <ul class="cl-bullets">
-            ${entry.items.map(line => `<li>${line}</li>`).join("")}
-          </ul>
+          <ul class="cl-bullets">${entry.items.map(line => `<li>${line}</li>`).join("")}</ul>
         </div>
       `).join("");
     }
 
-    function openChangelog() {
-      renderChangelog();
-      changelogOpen = true;
-      clModal.classList.add("open");
-    }
-    function closeChangelog() {
-      changelogOpen = false;
-      clModal.classList.remove("open");
-    }
-
+    function openChangelog() { renderChangelog(); changelogOpen = true; clModal.classList.add("open"); }
+    function closeChangelog() { changelogOpen = false; clModal.classList.remove("open"); }
     document.getElementById("open-changelog-btn").addEventListener("click", openChangelog);
     document.getElementById("cl-close-x").addEventListener("click", closeChangelog);
     document.getElementById("cl-ok-btn").addEventListener("click", closeChangelog);
     clModal.addEventListener("click", e => { if (e.target.id === "changelog-modal") closeChangelog(); });
 
+    // --- TỰ VIẾT HOA TIẾNG VIỆT & LỌC KÝ TỰ ĐĂNG NHẬP ---
+    const SCHOOL_ACRONYMS = new Set(["THPT", "THCS", "TH", "GDNN", "GDTX", "ĐH", "CĐ", "TC", "PTTH", "PTCS", "MN"]);
+
+    function toTitleCaseVI(str, preserveAcronyms = false) {
+      return str.split(/(\s+)/).map(part => {
+        if (!part || /^\s+$/.test(part)) return part;
+        const upper = part.toLocaleUpperCase("vi-VN");
+        if (preserveAcronyms && SCHOOL_ACRONYMS.has(upper)) return upper;
+        return part.charAt(0).toLocaleUpperCase("vi-VN") + part.slice(1).toLocaleLowerCase("vi-VN");
+      }).join("");
+    }
+
+    function formatNameInput(val) {
+      const cleaned = val.replace(/[^a-zA-ZÀ-ỹĐđ\s]/g, "").replace(/\s{2,}/g, " ");
+      return toTitleCaseVI(cleaned, false);
+    }
+    function formatClassInput(val) {
+      return val.replace(/[^a-zA-Z0-9À-ỹĐđ\s\-_.]/g, "").replace(/\s{2,}/g, " ").toLocaleUpperCase("vi-VN");
+    }
+    function formatSchoolInput(val) {
+      const cleaned = val.replace(/[^a-zA-Z0-9À-ỹĐđ\s\-_.,/()]/g, "").replace(/\s{2,}/g, " ");
+      return toTitleCaseVI(cleaned, true);
+    }
+
+    function bindAutoFormat(inputEl, formatter) {
+      let composing = false;
+      const run = () => {
+        if (composing) return;
+        const pos = inputEl.selectionStart;
+        const oldLen = inputEl.value.length;
+        const formatted = formatter(inputEl.value);
+        if (formatted !== inputEl.value) {
+          inputEl.value = formatted;
+          const nextPos = Math.max(0, (pos || 0) + (formatted.length - oldLen));
+          try { inputEl.setSelectionRange(nextPos, nextPos); } catch (_) {}
+        }
+      };
+      inputEl.addEventListener("compositionstart", () => { composing = true; });
+      inputEl.addEventListener("compositionend", () => { composing = false; run(); });
+      inputEl.addEventListener("input", e => { if (!e.isComposing) run(); });
+      inputEl.addEventListener("blur", () => {
+        inputEl.value = formatter(inputEl.value).trim().replace(/\s+/g, " ");
+      });
+    }
+
+    const inpName = document.getElementById("inp-name");
+    const inpClass = document.getElementById("inp-class");
+    const inpSchool = document.getElementById("inp-school");
+    bindAutoFormat(inpName, formatNameInput);
+    bindAutoFormat(inpClass, formatClassInput);
+    bindAutoFormat(inpSchool, formatSchoolInput);
+
     let userProfile = JSON.parse(localStorage.getItem("cm_profile") || "null");
+    let savedProfiles = JSON.parse(localStorage.getItem("cm_profiles") || "[]");
+    if (userProfile && userProfile.name && !savedProfiles.some(p => p.id === userProfile.id)) {
+      if (!userProfile.id) userProfile.id = `${userProfile.name}_${userProfile.className}_${userProfile.school}`.toLowerCase().replace(/\s+/g, "_");
+      savedProfiles.unshift(userProfile);
+      localStorage.setItem("cm_profiles", JSON.stringify(savedProfiles));
+      localStorage.setItem("cm_profile", JSON.stringify(userProfile));
+    }
+
     const loginOverlay = document.getElementById("login-overlay");
+    const profileFilterInp = document.getElementById("profile-filter-inp");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    function getProfileStorageKey(base) {
+      return userProfile && userProfile.id ? `${base}_${userProfile.id}` : null;
+    }
+
+    function renderSavedProfilesList() {
+      const box = document.getElementById("saved-profiles-box");
+      const closeBtn = document.getElementById("close-login-if-logged");
+      closeBtn.style.display = (userProfile && userProfile.name) ? "inline-block" : "none";
+      if (!savedProfiles.length) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      document.getElementById("saved-profiles-count").textContent = savedProfiles.length;
+
+      const q = (profileFilterInp.value || "").trim().toLowerCase();
+      const filtered = savedProfiles.filter(p => !q || `${p.name} ${p.className} ${p.school}`.toLowerCase().includes(q));
+      const listEl = document.getElementById("profiles-list");
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);text-align:center;padding:8px;">Không tìm thấy hồ sơ khớp bộ lọc.</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(p => {
+        const isCurrent = userProfile && userProfile.id === p.id;
+        return `
+          <div class="profile-row ${isCurrent ? "active-prof" : ""}">
+            <div class="profile-info" onclick="switchToProfile('${p.id}')">
+              <div class="profile-name">${p.name} ${isCurrent ? "(Đang dùng)" : ""}</div>
+              <div class="profile-sub">Lớp ${p.className} • ${p.school}</div>
+            </div>
+            <button type="button" class="mini-btn active-danger" title="Xóa hồ sơ này" onclick="removeSavedProfile('${p.id}')">X</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    profileFilterInp.addEventListener("input", renderSavedProfilesList);
+    document.getElementById("close-login-if-logged").addEventListener("click", () => {
+      if (userProfile && userProfile.name) loginOverlay.classList.add("hidden");
+    });
+
+    window.switchToProfile = function(pid) {
+      const found = savedProfiles.find(p => p.id === pid);
+      if (!found) return;
+      userProfile = found;
+      localStorage.setItem("cm_profile", JSON.stringify(userProfile));
+      loadUserScopedData();
+      updateProfileUI(true);
+      showToast(`Đã đăng nhập: ${found.name} (${found.className})`);
+    };
+
+    window.removeSavedProfile = function(pid) {
+      savedProfiles = savedProfiles.filter(p => p.id !== pid);
+      localStorage.setItem("cm_profiles", JSON.stringify(savedProfiles));
+      if (userProfile && userProfile.id === pid) {
+        logoutProfile(false);
+      } else {
+        renderSavedProfilesList();
+      }
+    };
+
+    function logoutProfile(notify = true) {
+      closeChangelog();
+      if (practiceModalOpen) closePracticeModal();
+      userProfile = null;
+      localStorage.removeItem("cm_profile");
+      inpName.value = "";
+      inpClass.value = "";
+      inpSchool.value = "";
+      profileFilterInp.value = "";
+      document.getElementById("login-err").style.display = "none";
+      document.getElementById("timer-digits").textContent = "0.00";
+      loadUserScopedData();
+      updateProfileUI(false);
+      if (notify) showToast("Đã đăng xuất tài khoản");
+    }
+
+    logoutBtn.addEventListener("click", () => logoutProfile(true));
 
     function updateProfileUI(autoShowChangelog = false) {
+      renderSavedProfilesList();
       if (userProfile && userProfile.name) {
         loginOverlay.classList.add("hidden");
         document.getElementById("header-user-info").textContent = `${userProfile.name} - ${userProfile.className} - ${userProfile.school}`;
-        document.getElementById("inp-name").value = userProfile.name;
-        document.getElementById("inp-class").value = userProfile.className;
-        document.getElementById("inp-school").value = userProfile.school;
+        logoutBtn.style.display = "inline-flex";
+        inpName.value = userProfile.name;
+        inpClass.value = userProfile.className;
+        inpSchool.value = userProfile.school;
         if (autoShowChangelog) openChangelog();
       } else {
         loginOverlay.classList.remove("hidden");
         document.getElementById("header-user-info").textContent = "Đăng nhập";
+        logoutBtn.style.display = "none";
       }
     }
 
     document.getElementById("login-form").addEventListener("submit", e => {
       e.preventDefault();
-      const name = document.getElementById("inp-name").value.trim();
-      const className = document.getElementById("inp-class").value.trim();
-      const school = document.getElementById("inp-school").value.trim();
+      const name = formatNameInput(inpName.value).trim().replace(/\s+/g, " ");
+      const className = formatClassInput(inpClass.value).trim().replace(/\s+/g, " ");
+      const school = formatSchoolInput(inpSchool.value).trim().replace(/\s+/g, " ");
+      inpName.value = name; inpClass.value = className; inpSchool.value = school;
+
       const errEl = document.getElementById("login-err");
-      if (!name || !className || !school) { errEl.style.display = "block"; return; }
+      if (name.length < 3 || !name.includes(" ")) {
+        errEl.textContent = "Họ và Tên cần có ít nhất 2 từ (VD: Nguyễn Minh Anh).";
+        errEl.style.display = "block"; inpName.focus(); return;
+      }
+      if (className.length < 1) {
+        errEl.textContent = "Vui lòng nhập tên Lớp hợp lệ (VD: 10A1).";
+        errEl.style.display = "block"; inpClass.focus(); return;
+      }
+      if (school.length < 3) {
+        errEl.textContent = "Vui lòng nhập đầy đủ tên Trường (VD: THPT Chu Văn An).";
+        errEl.style.display = "block"; inpSchool.focus(); return;
+      }
       errEl.style.display = "none";
-      userProfile = { name, className, school };
+
+      const pid = `${name}_${className}_${school}`.toLowerCase().replace(/\s+/g, "_");
+      userProfile = { id: pid, name, className, school };
+      savedProfiles = [userProfile, ...savedProfiles.filter(p => p.id !== pid)];
+      localStorage.setItem("cm_profiles", JSON.stringify(savedProfiles));
       localStorage.setItem("cm_profile", JSON.stringify(userProfile));
+      loadUserScopedData();
       updateProfileUI(true);
       showToast(`Xin chào ${name} (Lớp ${className})`);
     });
 
     document.getElementById("edit-profile-btn").addEventListener("click", () => {
+      renderSavedProfilesList();
       loginOverlay.classList.remove("hidden");
     });
 
@@ -1436,7 +1634,7 @@
     }
 
     // =========================================================================
-    // 5. DỮ LIỆU CƠ BẢN 4 PHẦN (TẦNG 1, TẦNG 2, MẶT VÀNG, TẦNG 3)
+    // 5. DỮ LIỆU CƠ BẢN 4 PHẦN (22 TH), 41 F2L, 57 OLL, 21 PLL
     // =========================================================================
     const BEGINNER_CASES = [
       { id: "b1",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.1 Dấu Cộng Trắng (Khớp 4 tâm bên)", alg: "F2 R2 U' B2 L2", setup: "L2 B2 U R2 F2", svgMode: "isoFull", camWhite: true, tip: "Đưa 4 cạnh Trắng lên quanh tâm Vàng (Hoa cúc), xoay khớp tâm bên rồi lật xuống mặt Trắng ở đáy." },
@@ -1601,14 +1799,37 @@
     ];
 
     // =========================================================================
-    // 6. QUẢN LÝ TIẾN ĐỘ ĐÃ THUỘC & PHÒNG HỌC 3D
+    // 6. QUẢN LÝ TIẾN ĐỘ ĐÃ THUỘC & PHÒNG HỌC 3D (TÁCH RIÊNG THEO HỒ SƠ)
     // =========================================================================
-    let learnedSet = new Set(JSON.parse(localStorage.getItem("cm_learned") || "[]"));
-    let practiceStats = JSON.parse(localStorage.getItem("cm_pstats") || "{}");
+    let learnedSet = new Set();
+    let practiceStats = {};
+    let solves = [];
     let selectedQueueKeys = new Set();
 
-    function saveLearned() { localStorage.setItem("cm_learned", JSON.stringify([...learnedSet])); updateProgressCounts(); }
-    function savePracticeStats() { localStorage.setItem("cm_pstats", JSON.stringify(practiceStats)); }
+    function loadUserScopedData() {
+      const lKey = getProfileStorageKey("cm_learned");
+      const pKey = getProfileStorageKey("cm_pstats");
+      const sKey = getProfileStorageKey("cm_solves");
+      learnedSet = lKey ? new Set(JSON.parse(localStorage.getItem(lKey) || "[]")) : new Set();
+      practiceStats = pKey ? JSON.parse(localStorage.getItem(pKey) || "{}") : {};
+      solves = sKey ? JSON.parse(localStorage.getItem(sKey) || "[]") : [];
+      selectedQueueKeys.clear();
+      document.getElementById("floating-queue-bar").classList.remove("visible");
+      updateProgressCounts();
+      renderBeginner();
+      renderAllCaseGrids();
+      updateTimerUI();
+    }
+
+    function saveLearned() {
+      const lKey = getProfileStorageKey("cm_learned");
+      if (lKey) localStorage.setItem(lKey, JSON.stringify([...learnedSet]));
+      updateProgressCounts();
+    }
+    function savePracticeStats() {
+      const pKey = getProfileStorageKey("cm_pstats");
+      if (pKey) localStorage.setItem(pKey, JSON.stringify(practiceStats));
+    }
 
     window.toggleLearned = function(key) {
       if (learnedSet.has(key)) learnedSet.delete(key);
@@ -2053,7 +2274,6 @@
     // =========================================================================
     // 8. ĐỒNG HỒ BẤM GIÂY + RUBIK 3D SCRAMBLE PREVIEW
     // =========================================================================
-    let solves = JSON.parse(localStorage.getItem("cm_solves") || "[]");
     let currentScramble = "", showScrambleDirs = true, useInspection = false, timer3DCube = null;
     let timerState = "idle", holdTimer = null, runRaf = null, inspectInterval = null, startTime = 0, inspectStart = 0, pendingPenalty = "", blockReleaseUntil = 0;
 
@@ -2103,7 +2323,8 @@
     }
 
     function updateTimerUI() {
-      localStorage.setItem("cm_solves", JSON.stringify(solves));
+      const sKey = getProfileStorageKey("cm_solves");
+      if (sKey) localStorage.setItem(sKey, JSON.stringify(solves));
       document.getElementById("solve-count").textContent = solves.length;
       const valid = solves.map(getEffectiveMs).filter(x => x !== Infinity);
       document.getElementById("stat-best").textContent = valid.length ? formatTime(Math.min(...valid)) : "-";
@@ -2270,14 +2491,10 @@
       document.getElementById("dirs-status").textContent = showDirs ? "BẬT" : "TẮT";
     });
 
-    // Khởi tạo ứng dụng & tự động hiện Changelog lấy từ app.js mỗi lần mở web
     renderChangelog();
+    loadUserScopedData();
     updateProfileUI(true);
-    renderBeginner();
-    renderAllCaseGrids();
-    updateProgressCounts();
     setNewScramble();
-    updateTimerUI();
   </script>
 </body>
 </html>
