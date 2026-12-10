@@ -5,7 +5,7 @@ var CHANGELOG_LIST = [
     tag: "Mới nhất",
     title: "Bug",
     items: [
-      "-- Have some bug bruh..."
+      "-- Have some bug bruh...",
     "-- Nếu bạn thấy bug xin report pls report qua zalo nha -("
     ]
   },
