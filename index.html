@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CubeMaster 3D — Bấm Giây, Rubik 3D, Cơ Bản (4 Phần) & Full CFOP</title>
+  <style>
+    :root {
+      --bg-base: #060a14;
+      --glass-bg: rgba(18, 28, 49, 0.58);
+      --glass-bg-strong: rgba(13, 20, 38, 0.86);
+      --glass-hover: rgba(30, 46, 78, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.16);
+      --chip-bg: rgba(9, 14, 28, 0.66);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-strong: #0ea5e9;
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --purple: #a855f7;
+      --shadow-glass: 0 14px 36px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
+      --ease-fluent: cubic-bezier(0.22, 1, 0.36, 1);
+      --cubie: 44px;
+    }
+
+    body.light {
+      --bg-base: #e7eff8;
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-bg-strong: rgba(255, 255, 255, 0.92);
+      --glass-hover: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.96);
+      --chip-bg: rgba(241, 245, 249, 0.9);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-strong: #0284c7;
+      --accent: #d97706;
+      --shadow-glass: 0 10px 28px -8px rgba(15, 23, 42, 0.15), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    @media (max-width: 600px) { :root { --cubie: 36px; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.3s var(--ease-fluent), color 0.25s;
+    }
+
+    .ico {
+      width: 15px; height: 15px;
+      stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+      fill: none; flex-shrink: 0;
+    }
+
+    /* Ambient Fluent Background */
+    .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.42;
+      will-change: transform; animation: floatOrb 22s ease-in-out infinite alternate;
+    }
+    body.light .orb { opacity: 0.3; }
+    .orb-1 { width: 48vw; height: 48vw; max-width: 580px; max-height: 580px; background: radial-gradient(circle, #0284c7, transparent 70%); top: -12%; left: -8%; }
+    .orb-2 { width: 44vw; height: 44vw; max-width: 540px; max-height: 540px; background: radial-gradient(circle, #7c3aed, transparent 70%); bottom: -14%; right: -8%; animation-delay: -7s; }
+    .orb-3 { width: 34vw; height: 34vw; max-width: 420px; max-height: 420px; background: radial-gradient(circle, #10b981, transparent 70%); top: 38%; left: 42%; opacity: 0.24; animation-delay: -13s; }
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(32px, -26px, 0) scale(1.07); }
+    }
+    @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* ==================== LOGIN SCREEN ==================== */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: rgba(5, 8, 18, 0.74);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      transition: opacity 0.32s var(--ease-fluent), visibility 0.32s;
+    }
+    .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .login-card {
+      width: 100%; max-width: 450px; border-radius: 24px; padding: clamp(22px, 4vw, 34px);
+      background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--glass-highlight);
+      animation: dialogPop 0.35s var(--ease-fluent);
+    }
+    .login-hero { text-align: center; margin-bottom: 22px; }
+    .login-badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--primary); font-size: 0.78rem; font-weight: 700; margin-bottom: 12px;
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .login-hero h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .login-hero p { font-size: 0.89rem; color: var(--text-muted); margin-top: 5px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); }
+    .fluent-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--glass-border); background: var(--chip-bg);
+      color: var(--text); font-size: 0.94rem; font-family: inherit;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .fluent-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); }
+    .login-err { color: #f87171; font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+
+    /* ==================== HEADER ==================== */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-wrap {
+      max-width: 1380px; margin: 0 auto; padding: 10px clamp(12px, 2.5vw, 24px);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5px; padding: 4px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--glass-border);
+    }
+    .brand-logo span:nth-child(1) { background: #ffffff; border-radius: 2px; }
+    .brand-logo span:nth-child(2) { background: #22c55e; border-radius: 2px; }
+    .brand-logo span:nth-child(3) { background: #ef4444; border-radius: 2px; }
+    .brand-logo span:nth-child(4) { background: #facc15; border-radius: 2px; }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; color: var(--text-muted);
+      padding: 8px 13px; border-radius: 11px; font-weight: 600; font-size: 0.87rem;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s var(--ease-fluent);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn:hover { background: var(--glass-hover); color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+      background: var(--chip-bg); border: 1px solid var(--glass-border); color: var(--text);
+      font-size: 0.78rem; font-weight: 600; cursor: pointer; max-width: 240px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .user-pill:hover { border-color: var(--primary); }
+
+    .fluent-btn {
+      border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text);
+      padding: 7px 13px; border-radius: 10px; cursor: pointer; font-size: 0.83rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.16s var(--ease-fluent), background 0.18s, border-color 0.18s;
+      white-space: nowrap;
+    }
+    .fluent-btn:active { transform: scale(0.96); }
+    @media (hover: hover) {
+      .fluent-btn:hover { background: var(--glass-hover); border-color: rgba(56, 189, 248, 0.45); transform: translateY(-1px); }
+    }
+    .fluent-btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: rgba(255, 255, 255, 0.22); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32); }
+    .fluent-btn.success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+
+    main { max-width: 1380px; margin: 0 auto; padding: clamp(14px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 84px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: panelEnter 0.28s var(--ease-fluent); }
+    @keyframes panelEnter { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+
+    /* ==================== 3D RUBIK'S CUBE ENGINE ==================== */
+    .cube3d-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .cube3d-stage {
+      width: calc(var(--cubie) * 4.5); height: calc(var(--cubie) * 4.5); perspective: 760px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .cube3d-stage:active { cursor: grabbing; }
+    .cube3d-world { width: 0; height: 0; position: relative; transform-style: preserve-3d; will-change: transform; }
+    .cube3d-pivot { position: absolute; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+    .cubie {
+      position: absolute; width: var(--cubie); height: var(--cubie);
+      margin-left: calc(var(--cubie) * -0.5); margin-top: calc(var(--cubie) * -0.5);
+      transform-style: preserve-3d;
+    }
+    .c-face {
+      position: absolute; inset: 0; background: #0b0f19; border-radius: 6px; padding: 3px;
+      backface-visibility: hidden; display: flex;
+    }
+    .c-sticker {
+      width: 100%; height: 100%; border-radius: 5px;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.48), inset 0 -1px 2px rgba(0,0,0,0.22);
+    }
+    .c-face-U { transform: rotateX(90deg)  translateZ(calc(var(--cubie) * 0.5)); }
+    .c-face-D { transform: rotateX(-90deg) translateZ(calc(var(--cubie) * 0.5)); }
+    .c-face-F { transform: translateZ(calc(var(--cubie) * 0.5)); }
+    .c-face-B { transform: rotateY(180deg) translateZ(calc(var(--cubie) * 0.5)); }
+    .c-face-R { transform: rotateY(90deg)  translateZ(calc(var(--cubie) * 0.5)); }
+    .c-face-L { transform: rotateY(-90deg) translateZ(calc(var(--cubie) * 0.5)); }
+
+    .cube-cam-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .cam-btn {
+      border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text-muted);
+      padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .cam-btn:hover { color: var(--text); border-color: var(--primary); }
+    .cam-dot { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.35); display: inline-block; }
+
+    /* ==================== MOVE DIRECTION CHIPS ==================== */
+    .algo-box { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 13px; padding: 10px 12px; margin-top: 10px; }
+    .algo-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .algo-raw { font-family: 'JetBrains Mono', 'Cascadia Code', monospace; font-weight: 700; font-size: 0.94rem; color: var(--primary); letter-spacing: 0.02em; word-break: break-word; }
+    .copy-btn {
+      border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted);
+      font-size: 0.74rem; padding: 3px 9px; border-radius: 7px; cursor: pointer; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--primary); }
+
+    .moves-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .move-chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 56px; padding: 5px 6px; border-radius: 9px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      text-align: center; transition: transform 0.14s var(--ease-fluent), border-color 0.14s;
+    }
+    .move-chip.active-step {
+      border-color: var(--accent) !important; background: rgba(245, 158, 11, 0.24) !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); transform: translateY(-2px) scale(1.06);
+    }
+    .move-chip.done-step { opacity: 0.5; }
+    .move-chip .m-sym { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.94rem; line-height: 1.15; }
+    .move-chip .m-arrow { font-size: 0.85rem; line-height: 1.1; margin: 1px 0; }
+    .move-chip .m-dir { font-size: 0.67rem; font-weight: 600; color: var(--text-muted); line-height: 1.15; white-space: nowrap; }
+
+    .face-R { border-top: 3px solid #ef4444; } .face-R .m-sym { color: #f87171; }
+    .face-L { border-top: 3px solid #f97316; } .face-L .m-sym { color: #fb923c; }
+    .face-U { border-top: 3px solid #eab308; } .face-U .m-sym { color: #facc15; }
+    .face-D { border-top: 3px solid #ffffff; } .face-D .m-sym { color: var(--text); }
+    .face-F { border-top: 3px solid #22c55e; } .face-F .m-sym { color: #4ade80; }
+    .face-B { border-top: 3px solid #3b82f6; } .face-B .m-sym { color: #60a5fa; }
+    .face-M, .face-E, .face-S { border-top: 3px solid #a855f7; }
+    .face-M .m-sym, .face-E .m-sym, .face-S .m-sym { color: #c084fc; }
+    .face-rot { border-top: 3px solid #06b6d4; } .face-rot .m-sym { color: #22d3ee; }
+
+    body.light .face-R .m-sym { color: #dc2626; }
+    body.light .face-L .m-sym { color: #ea580c; }
+    body.light .face-U .m-sym { color: #ca8a04; }
+    body.light .face-F .m-sym { color: #16a34a; }
+    body.light .face-B .m-sym { color: #2563eb; }
+    body.light .face-M .m-sym, body.light .face-E .m-sym, body.light .face-S .m-sym { color: #9333ea; }
+    body.light .face-rot .m-sym { color: #0891b2; }
+    .hide-dirs .moves-grid { display: none; }
+
+    /* ==================== TIMER ==================== */
+    .panel-card { border-radius: 20px; padding: clamp(14px, 2vw, 20px); }
+    .timer-layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .timer-layout { grid-template-columns: 1fr; } .timer-stage { order: -1; } }
+    .scramble-card { margin-bottom: 18px; text-align: center; }
+    .scramble-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .scramble-text { font-family: 'JetBrains Mono', monospace; font-size: clamp(1.05rem, 2.2vw, 1.45rem); font-weight: 700; letter-spacing: 0.04em; margin-bottom: 10px; }
+
+    .timer-stage {
+      min-height: clamp(270px, 44vh, 390px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; text-align: center;
+      transition: border-color 0.16s, background 0.16s, transform 0.16s var(--ease-fluent);
+    }
+    .timer-stage.state-holding { border-color: rgba(239, 68, 68, 0.85); background: rgba(239, 68, 68, 0.08); }
+    .timer-stage.state-ready { border-color: rgba(34, 197, 94, 0.85); background: rgba(34, 197, 94, 0.1); transform: scale(1.005); }
+    .timer-stage.state-inspect { border-color: rgba(234, 179, 8, 0.85); }
+
+    .timer-digits { font-family: 'JetBrains Mono', monospace; font-size: clamp(3.6rem, 11vw, 7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .state-holding .timer-digits { color: var(--red); }
+    .state-ready .timer-digits { color: var(--green); }
+    .state-inspect .timer-digits { color: var(--yellow); }
+    .timer-hint { margin-top: 16px; color: var(--text-muted); font-size: 0.9rem; max-width: 460px; }
+    .timer-quick-actions { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+    .solve-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .solve-item { display: flex; align-items: center; justify-content: space-between; background: var(--chip-bg); border: 1px solid var(--glass-border); padding: 7px 10px; border-radius: 10px; font-size: 0.88rem; }
+    .solve-idx { color: var(--text-muted); font-size: 0.78rem; width: 30px; }
+    .solve-time { font-family: 'JetBrains Mono', monospace; font-weight: 700; flex: 1; }
+    .solve-btns { display: flex; gap: 4px; }
+    .mini-btn { border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted); font-size: 0.7rem; padding: 3px 7px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .mini-btn:hover { color: var(--text); border-color: var(--primary); }
+    .mini-btn.active-warn { background: rgba(245, 158, 11, 0.22); color: var(--accent); border-color: var(--accent); }
+    .mini-btn.active-danger { background: rgba(239, 68, 68, 0.22); color: var(--red); border-color: var(--red); }
+
+    .net-wrap { margin-top: 16px; display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 14px; }
+
+    /* ==================== LEARNING SECTIONS ==================== */
+    .section-hero {
+      border-radius: 20px; padding: clamp(16px, 2.5vw, 24px); margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.14));
+    }
+    .section-hero h1 { font-size: clamp(1.22rem, 2.5vw, 1.58rem); font-weight: 800; margin-bottom: 4px; }
+    .section-hero p { color: var(--text-muted); font-size: 0.92rem; max-width: 780px; }
+
+    .progress-pill { background: var(--chip-bg); border: 1px solid var(--glass-border); padding: 10px 16px; border-radius: 14px; text-align: right; min-width: 165px; }
+    .progress-pill .p-num { font-size: 1.35rem; font-weight: 800; color: var(--green); }
+    .progress-pill .p-lbl { font-size: 0.78rem; color: var(--text-muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .search-input {
+      background: var(--glass-bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border); color: var(--text);
+      padding: 9px 14px; border-radius: 12px; font-size: 0.9rem;
+      min-width: 220px; flex: 1; max-width: 340px;
+    }
+    .search-input:focus { outline: none; border-color: var(--primary); }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      transition: all 0.16s var(--ease-fluent);
+    }
+    .pill-btn:hover { color: var(--text); background: var(--glass-hover); }
+    .pill-btn.active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35); }
+
+    .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 365px), 1fr)); gap: 16px; }
+    .case-card { border-radius: 18px; padding: 16px; display: flex; flex-direction: column; transition: transform 0.22s var(--ease-fluent), border-color 0.2s; }
+    @media (hover: hover) { .case-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.45); } }
+    .case-card.learned { border-color: rgba(34, 197, 94, 0.55); background: linear-gradient(180deg, rgba(34, 197, 94, 0.1), var(--glass-bg) 55%); }
+    .case-card.selected-queue { border-color: rgba(245, 158, 11, 0.78); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25), var(--shadow-glass); }
+
+    .case-top { display: flex; gap: 12px; align-items: flex-start; }
+    .case-svg-wrap {
+      width: 92px; height: 92px; flex-shrink: 0;
+      background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 4px;
+    }
+    .case-meta { flex: 1; min-width: 0; }
+    .case-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; align-items: center; }
+    .badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: rgba(56, 189, 248, 0.18); color: var(--primary); }
+    .badge-2look { background: rgba(245, 158, 11, 0.22); color: var(--accent); }
+    .case-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 3px; }
+    .case-tip { font-size: 0.81rem; color: var(--text-muted); }
+
+    .case-actions-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .select-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--chip-bg); }
+    .select-check input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .learn-toggle { margin-left: auto; border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text-muted); border-radius: 8px; padding: 3px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .learn-toggle.done { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .group-divider { grid-column: 1 / -1; margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 4px solid var(--primary); font-weight: 800; font-size: 0.98rem; }
+
+    /* Beginner */
+    .part-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .part-card { border-radius: 20px; padding: clamp(16px, 2.2vw, 22px); margin-bottom: 18px; }
+    .part-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
+    .part-badge { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; }
+    .notation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; margin-top: 12px; }
+    .notation-card { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .notation-card .n-title { font-weight: 700; font-size: 0.9rem; }
+    .notation-card .n-desc { font-size: 0.79rem; color: var(--text-muted); }
+
+    /* Floating Bar */
+    .floating-queue-bar {
+      position: fixed; bottom: 18px; left: 50%; transform: translate3d(-50%, 120px, 0); z-index: 150;
+      padding: 10px 16px; border-radius: 999px; background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      transition: transform 0.32s var(--ease-fluent); max-width: 94vw;
+    }
+    .floating-queue-bar.visible { transform: translate3d(-50%, 0, 0); }
+
+    /* ==================== MODALS (PRACTICE + CHANGELOG) ==================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(5, 8, 18, 0.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center;
+      padding: 12px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeBackdrop 0.2s ease; }
+    @keyframes fadeBackdrop { from { opacity: 0; } to { opacity: 1; } }
+
+    .practice-dialog, .changelog-dialog {
+      width: 100%; max-width: 930px; max-height: 94vh; overflow-y: auto;
+      border-radius: 24px; padding: clamp(16px, 2.8vw, 26px);
+      background: var(--glass-bg-strong); backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border); box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--glass-highlight);
+      animation: dialogPop 0.28s var(--ease-fluent);
+    }
+    .changelog-dialog { max-width: 640px; }
+    @keyframes dialogPop { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+
+    .practice-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--glass-border); }
+    .practice-main-grid { display: grid; grid-template-columns: 275px 1fr; gap: 16px; margin-top: 14px; align-items: start; }
+    @media (max-width: 780px) { .practice-main-grid { grid-template-columns: 1fr; } }
+
+    .practice-3d-panel {
+      background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 18px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .player-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; width: 100%; }
+    .player-controls .fluent-btn { padding: 6px 10px; font-size: 0.79rem; }
+
+    .practice-step-box { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
+    .practice-timer-box {
+      border-radius: 16px; padding: 14px; text-align: center;
+      background: rgba(14, 165, 233, 0.09); border: 1px solid var(--glass-border);
+      user-select: none; -webkit-user-select: none; cursor: pointer; margin-bottom: 12px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .practice-timer-box.holding { border-color: var(--red); background: rgba(239, 68, 68, 0.12); }
+    .practice-timer-box.ready { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
+    .p-digits { font-family: 'JetBrains Mono', monospace; font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .holding .p-digits { color: var(--red); }
+    .ready .p-digits { color: var(--green); }
+    .solution-blur.hidden-sol .algo-raw, .solution-blur.hidden-sol .moves-grid { filter: blur(8px); user-select: none; opacity: 0.35; pointer-events: none; }
+
+    /* Changelog Timeline Cards */
+    .cl-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .cl-item { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px 16px; }
+    .cl-item.cl-latest {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), var(--chip-bg) 65%);
+    }
+    .cl-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .cl-ver { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.82rem; padding: 2px 9px; border-radius: 7px; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+    .cl-date { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .cl-tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(34, 197, 94, 0.2); color: var(--green); }
+    .cl-title { font-size: 1.02rem; font-weight: 800; margin-bottom: 6px; }
+    .cl-bullets { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--text-muted); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      opacity: 0; pointer-events: none; transform: translate3d(0, 12px, 0);
+      transition: all 0.22s var(--ease-fluent); z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translate3d(0, 0, 0); }
+
+    @media (max-width: 600px) {
+      .nav-wrap { padding: 8px 12px; }
+      .header-actions .fluent-btn { padding: 6px 9px; font-size: 0.78rem; }
+      .move-chip { min-width: 49px; padding: 4px 5px; }
+      .case-svg-wrap { width: 80px; height: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- TRANG ĐĂNG NHẬP ĐẦU TIÊN -->
+  <div class="login-overlay" id="login-overlay">
+    <form class="login-card" id="login-form">
+      <div class="login-hero">
+        <div class="login-badge">CubeMaster 3D • Fluent Glass</div>
+        <h1>Đăng Nhập Học Giải Rubik 3D</h1>
+        <p>Nhập Tên, Lớp và Trường của bạn để lưu tiến độ học công thức và thành tích bấm giây cá nhân</p>
+      </div>
+      <div class="form-group">
+        <label for="inp-name">Họ và Tên</label>
+        <input type="text" id="inp-name" class="fluent-input" placeholder="Ví dụ: Nguyễn Minh Anh" required />
+      </div>
+      <div class="form-group">
+        <label for="inp-class">Lớp</label>
+        <input type="text" id="inp-class" class="fluent-input" placeholder="Ví dụ: 10A1" required />
+      </div>
+      <div class="form-group">
+        <label for="inp-school">Trường</label>
+        <input type="text" id="inp-school" class="fluent-input" placeholder="Ví dụ: THPT Chu Văn An" required />
+      </div>
+      <div class="login-err" id="login-err">Vui lòng nhập đầy đủ Họ tên, Lớp và Trường.</div>
+      <button type="submit" class="fluent-btn primary" style="width:100%;padding:12px;font-size:0.96rem;margin-top:6px;">
+        Vào Học & Giải Rubik 3D
+      </button>
+    </form>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-logo"><span></span><span></span><span></span><span></span></div>
+        <span>CubeMaster <span style="color:var(--primary)">3D</span></span>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="timer">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          Bấm Giây
+        </button>
+        <button class="tab-btn" data-tab="beginner">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Cơ Bản (4 Phần)
+        </button>
+        <button class="tab-btn" data-tab="f2l">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          F2L (41)
+        </button>
+        <button class="tab-btn" data-tab="oll">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+          OLL (57)
+        </button>
+        <button class="tab-btn" data-tab="pll">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          PLL (21)
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="fluent-btn" id="open-changelog-btn" title="Xem nhật ký cập nhật từ app.js">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span id="header-cl-ver">Cập nhật</span>
+        </button>
+        <button class="user-pill" id="edit-profile-btn" title="Đổi Tên / Lớp / Trường">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="header-user-info">Đăng nhập</span>
+        </button>
+        <button class="fluent-btn" id="toggle-dirs-btn" title="Bật/Tắt hướng xoay tiếng Việt">
+          Hướng xoay: <strong id="dirs-status">BẬT</strong>
+        </button>
+        <button class="fluent-btn" id="theme-btn" title="Đổi giao diện Sáng / Tối">Sáng/Tối</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: TIMER -->
+    <section id="tab-timer" class="tab-panel active">
+      <div class="glass panel-card scramble-card">
+        <div class="scramble-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge">3x3x3 WCA</span>
+            <span style="font-weight:700;font-size:0.9rem;">Công thức tráo (Scramble)</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="fluent-btn" id="toggle-scramble-dirs-btn">Hướng xoay tráo: <span id="scramble-dirs-lbl">BẬT</span></button>
+            <button class="fluent-btn" id="inspection-btn">Kiểm tra 15s: <span id="inspection-lbl">TẮT</span></button>
+            <button class="fluent-btn primary" id="new-scramble-btn">Đổi Scramble</button>
+          </div>
+        </div>
+        <div class="scramble-text" id="scramble-text">Đang tạo...</div>
+        <div id="scramble-dirs-wrap" class="moves-grid" style="justify-content:center;margin-top:8px;"></div>
+      </div>
+
+      <div class="timer-layout">
+        <div class="glass panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="font-size:1rem;font-weight:800;">Thống kê phiên</h3>
+            <button class="mini-btn active-danger" id="clear-solves-btn">Xóa hết</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label">Tốt nhất (Best)</div><div class="stat-val" id="stat-best">-</div></div>
+            <div class="stat-box"><div class="stat-label">Trung bình (Mean)</div><div class="stat-val" id="stat-mean">-</div></div>
+            <div class="stat-box"><div class="stat-label">Ao5</div><div class="stat-val" id="stat-ao5">-</div></div>
+            <div class="stat-box"><div class="stat-label">Ao12</div><div class="stat-val" id="stat-ao12">-</div></div>
+          </div>
+
+          <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
+            Lịch sử giải (<span id="solve-count">0</span> lượt)
+          </div>
+          <div class="solve-list" id="solve-list"></div>
+
+          <div class="net-wrap">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
+              Mô phỏng Rubik 3D sau khi tráo (Kéo xoay 360°)
+            </div>
+            <div id="timer-3d-wrap"></div>
+          </div>
+        </div>
+
+        <div class="glass panel-card timer-stage" id="timer-stage">
+          <div class="timer-digits" id="timer-digits">0.00</div>
+          <div class="timer-hint" id="timer-hint">
+            Nhấn giữ phím <strong>SPACE</strong> (hoặc chạm giữ màn hình) đến khi chuyển <strong style="color:var(--green)">XANH</strong> rồi thả ra để bắt đầu
+          </div>
+          <div class="timer-quick-actions" id="timer-quick-actions" style="display:none;">
+            <button class="fluent-btn" id="last-plus2-btn">+2 giây</button>
+            <button class="fluent-btn" id="last-dnf-btn">DNF</button>
+            <button class="fluent-btn" id="last-del-btn" style="color:var(--red);">Xóa lượt này</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CƠ BẢN 4 PHẦN -->
+    <section id="tab-beginner" class="tab-panel">
+      <div class="glass section-hero">
+        <div>
+          <h1>Giải Rubik 3x3 Cơ Bản — 4 Phần Trực Quan</h1>
+          <p>Nhìn khối Rubik thật trên tay, đối chiếu hình từng trường hợp bên dưới rồi bấm <strong>Học & Giải 3D</strong> để xem hướng dẫn xoay từng bước trên khối Rubik 3D đầy đủ 6 màu.</p>
+        </div>
+        <div class="progress-pill">
+          <div class="p-num" id="beg-progress">0 / 22</div>
+          <div class="p-lbl">Trường hợp cơ bản đã thuộc</div>
+        </div>
+      </div>
+
+      <div class="part-nav" id="beg-part-filters">
+        <button class="pill-btn active" data-part="all">Tất cả 4 Phần</button>
+        <button class="pill-btn" data-part="notation">Bảng Ký Hiệu</button>
+        <button class="pill-btn" data-part="p1">Phần 1: Tầng 1 (4 TH)</button>
+        <button class="pill-btn" data-part="p2">Phần 2: Tầng 2 (3 TH)</button>
+        <button class="pill-btn" data-part="p3">Phần 3: Mặt Vàng (10 TH)</button>
+        <button class="pill-btn" data-part="p4">Phần 4: Tầng 3 (5 TH)</button>
+      </div>
+
+      <div id="beginner-content"></div>
+    </section>
+
+    <!-- TAB 3: F2L (41) -->
+    <section id="tab-f2l" class="tab-panel">
+      <div class="glass section-hero">
+        <div>
+          <h1>CFOP — F2L Đầy Đủ (41 / 41 Trường Hợp)</h1>
+          <p>Xem hình Rubik đang gặp, chọn đúng trường hợp và bấm <strong>Học & Giải 3D</strong> để xem khối 3D xoay từng bước. Thuộc rồi bấm <strong>Đã thuộc</strong>.</p>
+        </div>
+        <div class="progress-pill">
+          <div class="p-num" id="f2l-progress">0 / 41</div>
+          <div class="p-lbl">Đã thuộc F2L</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="f2l-search" placeholder="Tìm F2L (VD: F2L 1, khe, trắng lên...)..." />
+        <div class="filter-pills" id="f2l-filters">
+          <button class="pill-btn active" data-filter="all">Tất cả (41)</button>
+          <button class="pill-btn" data-filter="basic">Cơ bản (4)</button>
+          <button class="pill-btn" data-filter="u-layer">Tầng U (20)</button>
+          <button class="pill-btn" data-filter="edge-slot">Cạnh ở khe (6)</button>
+          <button class="pill-btn" data-filter="corner-slot">Góc ở khe (6)</button>
+          <button class="pill-btn" data-filter="both-slot">Cả 2 ở khe (5)</button>
+          <button class="pill-btn" data-filter="unlearned">Chưa thuộc</button>
+        </div>
+      </div>
+      <div class="cases-grid" id="f2l-grid"></div>
+    </section>
+
+    <!-- TAB 4: OLL (57) -->
+    <section id="tab-oll" class="tab-panel">
+      <div class="glass section-hero">
+        <div>
+          <h1>CFOP — OLL Đầy Đủ (57 / 57 Công Thức Từ OLL 1 đến 57)</h1>
+          <p>Nhìn mặt Vàng trên Rubik của bạn thuộc hình nào (0 cạnh Chấm, 2 cạnh, hay 4 cạnh Chữ Thập), chọn rồi bấm <strong>Học & Giải 3D</strong>.</p>
+        </div>
+        <div class="progress-pill">
+          <div class="p-num" id="oll-progress">0 / 57</div>
+          <div class="p-lbl">Đã thuộc OLL</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="oll-search" placeholder="Tìm OLL (VD: OLL 27, 57, Sune, Chấm...)..." />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="fluent-btn" id="oll-sort-btn">Sắp xếp: <strong id="oll-sort-lbl">Theo nhóm</strong></button>
+          <div class="filter-pills" id="oll-filters">
+            <button class="pill-btn active" data-filter="all">Tất cả (57)</button>
+            <button class="pill-btn" data-filter="2look">Chữ Thập / 2-Look (7)</button>
+            <button class="pill-btn" data-filter="Dot">0 cạnh: Chấm (8)</button>
+            <button class="pill-btn" data-filter="T">T / C / W (6)</button>
+            <button class="pill-btn" data-filter="Square">Vuông / Đúng góc (4)</button>
+            <button class="pill-btn" data-filter="P">Chữ P / I (8)</button>
+            <button class="pill-btn" data-filter="Fish">Cá / Quân mã (8)</button>
+            <button class="pill-btn" data-filter="Lightning">Sét / Khó / L (16)</button>
+            <button class="pill-btn" data-filter="unlearned">Chưa thuộc</button>
+          </div>
+        </div>
+      </div>
+      <div class="cases-grid" id="oll-grid"></div>
+    </section>
+
+    <!-- TAB 5: PLL (21) -->
+    <section id="tab-pll" class="tab-panel">
+      <div class="glass section-hero">
+        <div>
+          <h1>CFOP — PLL Đầy Đủ (21 / 21 Công Thức)</h1>
+          <p>Quan sát viền tầng trên Rubik (thanh 3 màu, cặp đèn pha 2 góc, khối 2x2), chọn đúng thế và bấm <strong>Học & Giải 3D</strong>.</p>
+        </div>
+        <div class="progress-pill">
+          <div class="p-num" id="pll-progress">0 / 21</div>
+          <div class="p-lbl">Đã thuộc PLL</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="pll-search" placeholder="Tìm PLL (VD: T Perm, Jb, Ua, Ga...)..." />
+        <div class="filter-pills" id="pll-filters">
+          <button class="pill-btn active" data-filter="all">Tất cả (21)</button>
+          <button class="pill-btn" data-filter="2look">2-Look PLL (6)</button>
+          <button class="pill-btn" data-filter="edges">Chỉ đổi cạnh (4)</button>
+          <button class="pill-btn" data-filter="corners">Chỉ đổi góc (3)</button>
+          <button class="pill-btn" data-filter="adj">Đổi 2 góc kề (6)</button>
+          <button class="pill-btn" data-filter="diag">Đổi 2 góc chéo (4)</button>
+          <button class="pill-btn" data-filter="gperm">Nhóm G (4)</button>
+          <button class="pill-btn" data-filter="unlearned">Chưa thuộc</button>
+        </div>
+      </div>
+      <div class="cases-grid" id="pll-grid"></div>
+    </section>
+  </main>
+
+  <!-- FLOATING QUEUE BAR -->
+  <div class="floating-queue-bar" id="floating-queue-bar">
+    <span style="font-weight:700;font-size:0.88rem;">Đã chọn <strong id="queue-count" style="color:var(--accent)">0</strong> trường hợp</span>
+    <button class="fluent-btn primary" id="start-queue-btn">Bắt đầu học danh sách</button>
+    <button class="fluent-btn" id="clear-queue-btn">Bỏ chọn</button>
+  </div>
+
+  <!-- CHANGELOG MODAL (TỰ ĐỘNG LẤY TỪ app.js) -->
+  <div class="modal-backdrop" id="changelog-modal">
+    <div class="changelog-dialog">
+      <div class="practice-head">
+        <div>
+          <span class="badge" style="margin-bottom:6px;display:inline-block;">NHẬT KÝ CẬP NHẬT (LẤY TỪ app.js)</span>
+          <h2 style="font-size:1.3rem;font-weight:800;">Có Gì Mới Trên CubeMaster 3D?</h2>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-top:2px;">Tự động hiện mỗi khi mở trang web. Bạn chỉ cần sửa file <code>app.js</code> để thêm bản cập nhật mới.</p>
+        </div>
+        <button class="fluent-btn" id="cl-close-x">Đóng</button>
+      </div>
+
+      <div class="cl-list" id="changelog-list"></div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <button class="fluent-btn primary" id="cl-ok-btn" style="padding:9px 22px;">Đã hiểu, bắt đầu học</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE STUDIO MODAL WITH LIVE 3D RUBIK'S CUBE -->
+  <div class="modal-backdrop" id="practice-modal">
+    <div class="practice-dialog">
+      <div class="practice-head">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;" id="p-badges"></div>
+          <h2 id="p-title" style="font-size:1.25rem;font-weight:800;">Tiêu đề bài học</h2>
+          <p id="p-tip" style="font-size:0.85rem;color:var(--text-muted);margin-top:2px;"></p>
+        </div>
+        <button class="fluent-btn" id="p-close-btn">Đóng</button>
+      </div>
+
+      <div class="practice-main-grid">
+        <div class="practice-3d-panel">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--primary);text-align:center;">
+            Rubik 3D Đầy Đủ 6 Màu (Kéo xoay 360°)
+          </div>
+          <div id="p-3d-wrap"></div>
+          <div style="font-size:0.78rem;color:var(--text-muted);" id="p-step-status">Thế ban đầu</div>
+          <div class="player-controls">
+            <button class="fluent-btn" id="p-3d-reset">Thế đề</button>
+            <button class="fluent-btn" id="p-3d-prev">Lùi</button>
+            <button class="fluent-btn primary" id="p-3d-play">Giải 3D</button>
+            <button class="fluent-btn" id="p-3d-next">Tiến</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="practice-step-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <span style="font-weight:800;font-size:0.9rem;color:var(--accent);">1. Scramble tạo thế (Áp dụng lên khối đã giải)</span>
+              <div style="display:flex;gap:6px;">
+                <button class="fluent-btn" style="padding:4px 8px;font-size:0.76rem;" id="p-auf-btn">Đảo U: <strong id="p-auf-lbl">TẮT</strong></button>
+                <button class="fluent-btn" style="padding:4px 8px;font-size:0.76rem;display:none;" id="p-refresh-auf-btn">Đổi U</button>
+              </div>
+            </div>
+            <div id="p-scramble-box"></div>
+          </div>
+
+          <div class="practice-timer-box" id="p-timer-box">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:3px;">
+              2. Bấm giờ giải thử (Nhấn giữ SPACE hoặc chạm giữ)
+            </div>
+            <div class="p-digits" id="p-digits">0.00</div>
+            <div id="p-timer-meta" style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
+              Đã tập: <strong>0</strong> lần • Tốt nhất: <strong>-</strong>
+            </div>
+          </div>
+
+          <div class="practice-step-box" style="margin-bottom:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <span style="font-weight:800;font-size:0.9rem;color:var(--green);">3. Công thức giải & Hướng xoay từng bước</span>
+              <button class="fluent-btn" style="padding:4px 9px;font-size:0.76rem;" id="p-toggle-sol-btn">Che công thức</button>
+            </div>
+            <div id="p-solution-wrap" class="solution-blur"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--glass-border);">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="fluent-btn" id="p-prev-btn">Trường hợp trước</button>
+          <button class="fluent-btn" id="p-next-btn">Trường hợp sau</button>
+          <button class="fluent-btn" id="p-rand-btn">Ngẫu nhiên</button>
+        </div>
+        <button class="fluent-btn success" id="p-mark-done-btn">Đã thuộc công thức này</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép công thức</div>
+
+  <!-- Nạp file app.js chứa CHANGELOG_LIST -->
+  <script src="app.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. QUẢN LÝ CHANGELOG (LẤY TỪ app.js) & ĐĂNG NHẬP
+    // =========================================================================
+    const ACTIVE_CHANGELOG = (typeof CHANGELOG_LIST !== "undefined" && Array.isArray(CHANGELOG_LIST) && CHANGELOG_LIST.length)
+      ? CHANGELOG_LIST
+      : [{
+          version: "v2.1",
+          date: "02/05/2025",
+          tag: "Chưa nạp app.js",
+          title: "Chưa tìm thấy file app.js cùng thư mục",
+          items: [
+            "-- Hãy tạo file app.js đặt chung thư mục với index.html.",
+            "-- Trong app.js khai báo biến var CHANGELOG_LIST = [ ... ]; để hiển thị tại đây."
+          ]
+        }];
+
+    const clModal = document.getElementById("changelog-modal");
+    let changelogOpen = false;
+
+    function renderChangelog() {
+      const listEl = document.getElementById("changelog-list");
+      const latestVer = ACTIVE_CHANGELOG[0]?.version || "Mới";
+      document.getElementById("header-cl-ver").textContent = `Cập nhật (${latestVer})`;
+
+      listEl.innerHTML = ACTIVE_CHANGELOG.map((entry, idx) => `
+        <div class="cl-item ${idx === 0 ? "cl-latest" : ""}">
+          <div class="cl-meta">
+            <span class="cl-ver">${entry.version}</span>
+            <span class="cl-date">Ngày ${entry.date}</span>
+            ${entry.tag ? `<span class="cl-tag">${entry.tag}</span>` : ""}
+          </div>
+          <div class="cl-title">${entry.title}</div>
+          <ul class="cl-bullets">
+            ${entry.items.map(line => `<li>${line}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+
+    function openChangelog() {
+      renderChangelog();
+      changelogOpen = true;
+      clModal.classList.add("open");
+    }
+    function closeChangelog() {
+      changelogOpen = false;
+      clModal.classList.remove("open");
+    }
+
+    document.getElementById("open-changelog-btn").addEventListener("click", openChangelog);
+    document.getElementById("cl-close-x").addEventListener("click", closeChangelog);
+    document.getElementById("cl-ok-btn").addEventListener("click", closeChangelog);
+    clModal.addEventListener("click", e => { if (e.target.id === "changelog-modal") closeChangelog(); });
+
+    let userProfile = JSON.parse(localStorage.getItem("cm_profile") || "null");
+    const loginOverlay = document.getElementById("login-overlay");
+
+    function updateProfileUI(autoShowChangelog = false) {
+      if (userProfile && userProfile.name) {
+        loginOverlay.classList.add("hidden");
+        document.getElementById("header-user-info").textContent = `${userProfile.name} - ${userProfile.className} - ${userProfile.school}`;
+        document.getElementById("inp-name").value = userProfile.name;
+        document.getElementById("inp-class").value = userProfile.className;
+        document.getElementById("inp-school").value = userProfile.school;
+        if (autoShowChangelog) openChangelog();
+      } else {
+        loginOverlay.classList.remove("hidden");
+        document.getElementById("header-user-info").textContent = "Đăng nhập";
+      }
+    }
+
+    document.getElementById("login-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("inp-name").value.trim();
+      const className = document.getElementById("inp-class").value.trim();
+      const school = document.getElementById("inp-school").value.trim();
+      const errEl = document.getElementById("login-err");
+      if (!name || !className || !school) { errEl.style.display = "block"; return; }
+      errEl.style.display = "none";
+      userProfile = { name, className, school };
+      localStorage.setItem("cm_profile", JSON.stringify(userProfile));
+      updateProfileUI(true);
+      showToast(`Xin chào ${name} (Lớp ${className})`);
+    });
+
+    document.getElementById("edit-profile-btn").addEventListener("click", () => {
+      loginOverlay.classList.remove("hidden");
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    // =========================================================================
+    // 2. DỊCH KÝ HIỆU -> HƯỚNG XOAY TIẾNG VIỆT (KHÔNG EMOJI)
+    // =========================================================================
+    const MOVE_DICT = {
+      "R":   { arrow: "↑",  dir: "Phải lên",     face: "R" },
+      "R'":  { arrow: "↓",  dir: "Phải xuống",   face: "R" },
+      "R2":  { arrow: "⇅",  dir: "Phải 2 lần",   face: "R" },
+      "L":   { arrow: "↓",  dir: "Trái xuống",   face: "L" },
+      "L'":  { arrow: "↑",  dir: "Trái lên",     face: "L" },
+      "L2":  { arrow: "⇅",  dir: "Trái 2 lần",   face: "L" },
+      "U":   { arrow: "←",  dir: "Trên trái",    face: "U" },
+      "U'":  { arrow: "→",  dir: "Trên phải",    face: "U" },
+      "U2":  { arrow: "⇄",  dir: "Trên 2 lần",   face: "U" },
+      "D":   { arrow: "→",  dir: "Dưới phải",    face: "D" },
+      "D'":  { arrow: "←",  dir: "Dưới trái",    face: "D" },
+      "D2":  { arrow: "⇄",  dir: "Dưới 2 lần",   face: "D" },
+      "F":   { arrow: "↻",  dir: "Trước phải",   face: "F" },
+      "F'":  { arrow: "↺",  dir: "Trước trái",   face: "F" },
+      "F2":  { arrow: "↻2", dir: "Trước 2 lần",  face: "F" },
+      "B":   { arrow: "↺",  dir: "Sau trái",     face: "B" },
+      "B'":  { arrow: "↻",  dir: "Sau phải",     face: "B" },
+      "B2":  { arrow: "↻2", dir: "Sau 2 lần",    face: "B" },
+      "M":   { arrow: "↓",  dir: "Giữa xuống",   face: "M" },
+      "M'":  { arrow: "↑",  dir: "Giữa lên",     face: "M" },
+      "M2":  { arrow: "⇅",  dir: "Giữa 2 lần",   face: "M" },
+      "E":   { arrow: "→",  dir: "Ngang phải",   face: "E" },
+      "E'":  { arrow: "←",  dir: "Ngang trái",   face: "E" },
+      "E2":  { arrow: "⇄",  dir: "Ngang 2 lần",  face: "E" },
+      "S":   { arrow: "↻",  dir: "Đứng phải",    face: "S" },
+      "S'":  { arrow: "↺",  dir: "Đứng trái",    face: "S" },
+      "S2":  { arrow: "↻2", dir: "Đứng 2 lần",   face: "S" },
+      "r":   { arrow: "⇈",  dir: "2 Phải lên",   face: "R" },
+      "r'":  { arrow: "⇊",  dir: "2 Phải xuống", face: "R" },
+      "r2":  { arrow: "⇅",  dir: "2 Phải 2 lần", face: "R" },
+      "l":   { arrow: "⇊",  dir: "2 Trái xuống", face: "L" },
+      "l'":  { arrow: "⇈",  dir: "2 Trái lên",   face: "L" },
+      "l2":  { arrow: "⇅",  dir: "2 Trái 2 lần", face: "L" },
+      "u":   { arrow: "⇇",  dir: "2 Trên trái",  face: "U" },
+      "u'":  { arrow: "⇉",  dir: "2 Trên phải",  face: "U" },
+      "u2":  { arrow: "⇄",  dir: "2 Trên 2 lần", face: "U" },
+      "d":   { arrow: "⇉",  dir: "2 Dưới phải",  face: "D" },
+      "d'":  { arrow: "⇇",  dir: "2 Dưới trái",  face: "D" },
+      "d2":  { arrow: "⇄",  dir: "2 Dưới 2 lần", face: "D" },
+      "f":   { arrow: "↻",  dir: "2 Trước phải", face: "F" },
+      "f'":  { arrow: "↺",  dir: "2 Trước trái", face: "F" },
+      "f2":  { arrow: "↻2", dir: "2 Trước 2x",   face: "F" },
+      "b":   { arrow: "↺",  dir: "2 Sau trái",   face: "B" },
+      "b'":  { arrow: "↻",  dir: "2 Sau phải",   face: "B" },
+      "b2":  { arrow: "↻2", dir: "2 Sau 2 lần",  face: "B" },
+      "x":   { arrow: "↑",  dir: "Lật khối lên", face: "rot" },
+      "x'":  { arrow: "↓",  dir: "Lật khối xuống",face: "rot" },
+      "x2":  { arrow: "⇅",  dir: "Lật khối 2x",  face: "rot" },
+      "y":   { arrow: "←",  dir: "Xoay trái",    face: "rot" },
+      "y'":  { arrow: "→",  dir: "Xoay phải",    face: "rot" },
+      "y2":  { arrow: "⇄",  dir: "Xoay khối 2x", face: "rot" },
+      "z":   { arrow: "↻",  dir: "Nghiêng phải", face: "rot" },
+      "z'":  { arrow: "↺",  dir: "Nghiêng trái", face: "rot" },
+      "z2":  { arrow: "↻2", dir: "Nghiêng 2x",   face: "rot" }
+    };
+
+    function normalizeToken(tok) {
+      let t = tok.replace(/[()]/g, "").trim();
+      if (!t) return "";
+      if (t.endsWith("2'")) t = t.slice(0, -1);
+      t = t.replace(/^Rw/, "r").replace(/^Lw/, "l").replace(/^Uw/, "u").replace(/^Dw/, "d").replace(/^Fw/, "f").replace(/^Bw/, "b");
+      return t;
+    }
+
+    function renderMovesChips(algStr, highlightIdx = -1) {
+      const tokens = algStr.trim().split(/\s+/).filter(Boolean);
+      return tokens.map((raw, idx) => {
+        const t = normalizeToken(raw);
+        const info = MOVE_DICT[t] || { arrow: "•", dir: t, face: "rot" };
+        let cls = `move-chip face-${info.face}`;
+        if (highlightIdx >= 0) {
+          if (idx === highlightIdx) cls += " active-step";
+          else if (idx < highlightIdx) cls += " done-step";
+        }
+        return `<div class="${cls}">
+          <span class="m-sym">${raw}</span>
+          <span class="m-arrow">${info.arrow}</span>
+          <span class="m-dir">${info.dir}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAlgoBox(algStr, label = "", highlightIdx = -1) {
+      const escaped = algStr.replace(/"/g, "&quot;");
+      return `<div class="algo-box">
+        <div class="algo-header">
+          <div>
+            ${label ? `<span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-right:6px;">${label}</span>` : ""}
+            <span class="algo-raw">${algStr}</span>
+          </div>
+          <button class="copy-btn" onclick="copyAlgo('${escaped}', this)">Sao chép</button>
+        </div>
+        <div class="moves-grid">${renderMovesChips(algStr, highlightIdx)}</div>
+      </div>`;
+    }
+
+    window.copyAlgo = function(text, btn) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast("Đã sao chép: " + text);
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "Đã chép";
+        setTimeout(() => btn.textContent = old, 1100);
+      }
+    };
+
+    // =========================================================================
+    // 3. ENGINE RUBIK TOÁN HỌC & RUBIK 3D 27 KHỐI ĐẦY ĐỦ 6 MÀU
+    // =========================================================================
+    const COLORS = {
+      W: "#ffffff", Y: "#facc15", G: "#22c55e",
+      B: "#3b82f6", R: "#ef4444", O: "#f97316", X: "#334155"
+    };
+
+    function createCube(u = "Y", f = "G", r = "R", d = "W", l = "O", b = "B") {
+      return { U: Array(9).fill(u), F: Array(9).fill(f), R: Array(9).fill(r), D: Array(9).fill(d), L: Array(9).fill(l), B: Array(9).fill(b) };
+    }
+    function cloneCube(c) {
+      return { U: c.U.slice(), F: c.F.slice(), R: c.R.slice(), D: c.D.slice(), L: c.L.slice(), B: c.B.slice() };
+    }
+    function rotCW(f) { return [f[6], f[3], f[0], f[7], f[4], f[1], f[8], f[5], f[2]]; }
+    function cycle4(c, a, b, d, e) {
+      const tmp = [c[e[0]][e[1]], c[e[0]][e[2]], c[e[0]][e[3]]];
+      c[e[0]][e[1]] = c[d[0]][d[1]]; c[e[0]][e[2]] = c[d[0]][d[2]]; c[e[0]][e[3]] = c[d[0]][d[3]];
+      c[d[0]][d[1]] = c[b[0]][b[1]]; c[d[0]][d[2]] = c[b[0]][b[2]]; c[d[0]][d[3]] = c[b[0]][b[3]];
+      c[b[0]][b[1]] = c[a[0]][a[1]]; c[b[0]][b[2]] = c[a[0]][a[2]]; c[b[0]][b[3]] = c[a[0]][a[3]];
+      c[a[0]][a[1]] = tmp[0];        c[a[0]][a[2]] = tmp[1];        c[a[0]][a[3]] = tmp[2];
+    }
+
+    function turnSingle(c, base) {
+      switch (base) {
+        case "U": c.U = rotCW(c.U); cycle4(c, ["F",0,1,2], ["L",0,1,2], ["B",0,1,2], ["R",0,1,2]); break;
+        case "D": c.D = rotCW(c.D); cycle4(c, ["F",6,7,8], ["R",6,7,8], ["B",6,7,8], ["L",6,7,8]); break;
+        case "R": c.R = rotCW(c.R); cycle4(c, ["F",2,5,8], ["U",2,5,8], ["B",6,3,0], ["D",2,5,8]); break;
+        case "L": c.L = rotCW(c.L); cycle4(c, ["U",0,3,6], ["F",0,3,6], ["D",0,3,6], ["B",8,5,2]); break;
+        case "F": c.F = rotCW(c.F); cycle4(c, ["U",6,7,8], ["R",0,3,6], ["D",2,1,0], ["L",8,5,2]); break;
+        case "B": c.B = rotCW(c.B); cycle4(c, ["U",2,1,0], ["L",0,3,6], ["D",6,7,8], ["R",8,5,2]); break;
+        case "M": cycle4(c, ["U",1,4,7], ["F",1,4,7], ["D",1,4,7], ["B",7,4,1]); break;
+        case "E": cycle4(c, ["F",3,4,5], ["R",3,4,5], ["B",3,4,5], ["L",3,4,5]); break;
+        case "S": cycle4(c, ["U",3,4,5], ["R",1,4,7], ["D",5,4,3], ["L",7,4,1]); break;
+        case "r": turnSingle(c, "R"); turnSingle(c, "M"); turnSingle(c, "M"); turnSingle(c, "M"); break;
+        case "l": turnSingle(c, "L"); turnSingle(c, "M"); break;
+        case "u": turnSingle(c, "U"); turnSingle(c, "E"); turnSingle(c, "E"); turnSingle(c, "E"); break;
+        case "d": turnSingle(c, "D"); turnSingle(c, "E"); break;
+        case "f": turnSingle(c, "F"); turnSingle(c, "S"); break;
+        case "b": turnSingle(c, "B"); turnSingle(c, "S"); turnSingle(c, "S"); turnSingle(c, "S"); break;
+        case "x": turnSingle(c, "r"); turnSingle(c, "L"); turnSingle(c, "L"); turnSingle(c, "L"); break;
+        case "y": turnSingle(c, "u"); turnSingle(c, "D"); turnSingle(c, "D"); turnSingle(c, "D"); break;
+        case "z": turnSingle(c, "f"); turnSingle(c, "B"); turnSingle(c, "B"); turnSingle(c, "B"); break;
+      }
+    }
+
+    function applyAlg(c, algStr) {
+      const tokens = algStr.trim().split(/\s+/).filter(Boolean);
+      for (const raw of tokens) {
+        const t = normalizeToken(raw);
+        if (!t) continue;
+        const base = t[0];
+        let count = 1;
+        if (t.includes("2")) count = 2;
+        else if (t.endsWith("'")) count = 3;
+        for (let i = 0; i < count; i++) turnSingle(c, base);
+      }
+      return c;
+    }
+
+    function invertAlg(algStr) {
+      const tokens = algStr.trim().split(/\s+/).filter(Boolean).map(normalizeToken).filter(Boolean).reverse();
+      return tokens.map(t => {
+        if (t.includes("2")) return t;
+        if (t.endsWith("'")) return t.slice(0, -1);
+        return t + "'";
+      }).join(" ");
+    }
+
+    function getStartState(baseCube, algStr) {
+      const dummy = createCube("U", "F", "R", "D", "L", "B");
+      applyAlg(dummy, algStr);
+      const c = cloneCube(baseCube);
+      const targetU = dummy.U[4], targetF = dummy.F[4];
+      const rots = [
+        "", "y", "y2", "y'", "x", "x y", "x y2", "x y'", "x2", "x2 y", "x2 y2", "x2 y'",
+        "x'", "x' y", "x' y2", "x' y'", "z", "z y", "z y2", "z y'", "z'", "z' y", "z' y2", "z' y'"
+      ];
+      for (const r of rots) {
+        const test = createCube("U", "F", "R", "D", "L", "B");
+        if (r) applyAlg(test, r);
+        if (test.U[4] === targetU && test.F[4] === targetF) { if (r) applyAlg(c, r); break; }
+      }
+      applyAlg(c, invertAlg(algStr));
+      return c;
+    }
+
+    class Cube3D {
+      constructor(containerEl, opts = {}) {
+        this.el = containerEl;
+        this.rotX = opts.rotX ?? -26;
+        this.rotY = opts.rotY ?? -36;
+        this.state = opts.state ? cloneCube(opts.state) : createCube("Y", "G", "R", "W", "O", "B");
+        this.cubies = [];
+        this.animTimeout = null;
+        this.animating = false;
+        this.buildDOM();
+        this.paint();
+      }
+
+      buildDOM() {
+        this.el.innerHTML = "";
+        const wrap = document.createElement("div");
+        wrap.className = "cube3d-wrap";
+        const stage = document.createElement("div");
+        stage.className = "cube3d-stage";
+        const world = document.createElement("div");
+        world.className = "cube3d-world";
+        this.world = world;
+        this.updateCamera();
+        const pivot = document.createElement("div");
+        pivot.className = "cube3d-pivot";
+        this.pivot = pivot;
+        world.appendChild(pivot);
+
+        for (let cy = -1; cy <= 1; cy++) {
+          for (let cz = -1; cz <= 1; cz++) {
+            for (let cx = -1; cx <= 1; cx++) {
+              const cubie = document.createElement("div");
+              cubie.className = "cubie";
+              cubie.style.transform = `translate3d(calc(var(--cubie) * ${cx}), calc(var(--cubie) * ${cy}), calc(var(--cubie) * ${cz}))`;
+              const stickers = {};
+              const addFace = (fName, show) => {
+                if (!show) return;
+                const f = document.createElement("div");
+                f.className = `c-face c-face-${fName}`;
+                const st = document.createElement("div");
+                st.className = "c-sticker";
+                f.appendChild(st);
+                cubie.appendChild(f);
+                stickers[fName] = st;
+              };
+              addFace("U", cy === -1); addFace("D", cy === 1);
+              addFace("F", cz === 1);  addFace("B", cz === -1);
+              addFace("R", cx === 1);  addFace("L", cx === -1);
+              world.appendChild(cubie);
+              this.cubies.push({ el: cubie, cx, cy, cz, stickers });
+            }
+          }
+        }
+        stage.appendChild(world);
+        wrap.appendChild(stage);
+
+        const camBar = document.createElement("div");
+        camBar.className = "cube-cam-btns";
+        camBar.innerHTML = `
+          <button type="button" class="cam-btn" data-cam="top"><span class="cam-dot" style="background:#facc15"></span>Mặt Vàng</button>
+          <button type="button" class="cam-btn" data-cam="white"><span class="cam-dot" style="background:#ffffff"></span>Mặt Trắng</button>
+          <button type="button" class="cam-btn" data-cam="back"><span class="cam-dot" style="background:#3b82f6"></span>Mặt Sau</button>
+        `;
+        camBar.addEventListener("click", e => {
+          const btn = e.target.closest(".cam-btn");
+          if (!btn) return;
+          const cam = btn.dataset.cam;
+          if (cam === "top") { this.rotX = -26; this.rotY = -36; }
+          else if (cam === "white") { this.rotX = 34; this.rotY = -36; }
+          else if (cam === "back") { this.rotX = -26; this.rotY = 144; }
+          this.world.style.transition = "transform 0.35s cubic-bezier(0.22,1,0.36,1)";
+          this.updateCamera();
+          setTimeout(() => { if (this.world) this.world.style.transition = ""; }, 360);
+        });
+        wrap.appendChild(camBar);
+        this.el.appendChild(wrap);
+
+        let dragging = false, lx = 0, ly = 0;
+        stage.addEventListener("pointerdown", e => {
+          dragging = true; lx = e.clientX; ly = e.clientY;
+          this.world.style.transition = "";
+          stage.setPointerCapture?.(e.pointerId);
+        });
+        stage.addEventListener("pointermove", e => {
+          if (!dragging) return;
+          this.rotY += (e.clientX - lx) * 0.65;
+          this.rotX = Math.max(-85, Math.min(85, this.rotX - (e.clientY - ly) * 0.65));
+          lx = e.clientX; ly = e.clientY;
+          this.updateCamera();
+        });
+        const stopDrag = () => { dragging = false; };
+        stage.addEventListener("pointerup", stopDrag);
+        stage.addEventListener("pointercancel", stopDrag);
+      }
+
+      updateCamera() { this.world.style.transform = `rotateX(${this.rotX}deg) rotateY(${this.rotY}deg)`; }
+      setCamera(rx, ry) { this.rotX = rx; this.rotY = ry; this.updateCamera(); }
+      setState(newState) { this.cancelAnim(); this.state = cloneCube(newState); this.paint(); }
+
+      paint() {
+        const c = this.state;
+        for (const q of this.cubies) {
+          const { cx, cy, cz, stickers } = q;
+          if (stickers.U) stickers.U.style.background = COLORS[c.U[(cz + 1) * 3 + (cx + 1)]];
+          if (stickers.D) stickers.D.style.background = COLORS[c.D[(1 - cz) * 3 + (cx + 1)]];
+          if (stickers.F) stickers.F.style.background = COLORS[c.F[(cy + 1) * 3 + (cx + 1)]];
+          if (stickers.B) stickers.B.style.background = COLORS[c.B[(cy + 1) * 3 + (1 - cx)]];
+          if (stickers.R) stickers.R.style.background = COLORS[c.R[(cy + 1) * 3 + (1 - cz)]];
+          if (stickers.L) stickers.L.style.background = COLORS[c.L[(cy + 1) * 3 + (cz + 1)]];
+        }
+      }
+
+      cancelAnim() {
+        clearTimeout(this.animTimeout);
+        this.pivot.style.transition = ""; this.pivot.style.transform = "";
+        for (const q of this.cubies) { if (q.el.parentNode === this.pivot) this.world.appendChild(q.el); }
+        this.animating = false;
+      }
+
+      animateMove(rawToken, duration = 260) {
+        return new Promise(resolve => {
+          const t = normalizeToken(rawToken);
+          if (!t) { resolve(); return; }
+          if (this.animating) this.cancelAnim();
+          const base = t[0];
+          let count = 1;
+          if (t.includes("2")) count = 2;
+          else if (t.endsWith("'")) count = 3;
+
+          const spec = {
+            R: ["X",  1, q => q.cx === 1],  L: ["X", -1, q => q.cx === -1], M: ["X", -1, q => q.cx === 0],
+            r: ["X",  1, q => q.cx >= 0],   l: ["X", -1, q => q.cx <= 0],   x: ["X",  1, () => true],
+            U: ["Y", -1, q => q.cy === -1], D: ["Y",  1, q => q.cy === 1],  E: ["Y",  1, q => q.cy === 0],
+            u: ["Y", -1, q => q.cy <= 0],   d: ["Y",  1, q => q.cy >= 0],   y: ["Y", -1, () => true],
+            F: ["Z",  1, q => q.cz === 1],  B: ["Z", -1, q => q.cz === -1], S: ["Z",  1, q => q.cz === 0],
+            f: ["Z",  1, q => q.cz >= 0],   b: ["Z", -1, q => q.cz <= 0],   z: ["Z",  1, () => true]
+          }[base];
+
+          if (!spec) { resolve(); return; }
+          const [axis, sign, pred] = spec;
+          const deg = (count === 3 ? -1 : count) * 90 * sign;
+          this.animating = true;
+          this.pivot.style.transition = ""; this.pivot.style.transform = "";
+          for (const q of this.cubies) { if (pred(q)) this.pivot.appendChild(q.el); }
+          void this.pivot.offsetWidth;
+          this.pivot.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+          this.pivot.style.transform = `rotate${axis}(${deg}deg)`;
+
+          this.animTimeout = setTimeout(() => {
+            for (let i = 0; i < count; i++) turnSingle(this.state, base);
+            this.cancelAnim();
+            this.paint();
+            resolve();
+          }, duration + 15);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 4. BIỂU TƯỢNG NHẬN DIỆN 2D CHO TỪNG THẾ
+    // =========================================================================
+    function renderOllSvg(algStr, topColor = "Y", setupOverride = "") {
+      const base = createCube(topColor, "X", "X", "W", "X", "X");
+      let c;
+      if (setupOverride) { c = cloneCube(base); applyAlg(c, setupOverride); }
+      else { c = getStartState(base, algStr); }
+      const sq = 22, gap = 2, ox = 14, oy = 14;
+      let svg = `<svg viewBox="0 0 100 100" width="84" height="84">`;
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          const fill = c.U[row * 3 + col] === topColor ? COLORS[topColor] : COLORS.X;
+          svg += `<rect x="${ox + col*(sq+gap)}" y="${oy + row*(sq+gap)}" width="${sq}" height="${sq}" rx="3.5" fill="${fill}" stroke="#0f172a" stroke-width="1.2"/>`;
+        }
+      }
+      const bIdx = [2, 1, 0];
+      for (let col = 0; col < 3; col++) {
+        if (c.B[bIdx[col]] === topColor) svg += `<rect x="${ox + col*(sq+gap)}" y="5" width="${sq}" height="6" rx="2" fill="${COLORS[topColor]}"/>`;
+        if (c.F[col] === topColor) svg += `<rect x="${ox + col*(sq+gap)}" y="89" width="${sq}" height="6" rx="2" fill="${COLORS[topColor]}"/>`;
+      }
+      const rIdx = [2, 1, 0];
+      for (let row = 0; row < 3; row++) {
+        if (c.L[row] === topColor) svg += `<rect x="5" y="${oy + row*(sq+gap)}" width="6" height="${sq}" rx="2" fill="${COLORS[topColor]}"/>`;
+        if (c.R[rIdx[row]] === topColor) svg += `<rect x="89" y="${oy + row*(sq+gap)}" width="6" height="${sq}" rx="2" fill="${COLORS[topColor]}"/>`;
+      }
+      return svg + `</svg>`;
+    }
+
+    function renderPllSvg(algStr) {
+      const base = createCube("Y", "G", "R", "W", "O", "B");
+      let c = getStartState(base, algStr);
+      function countSolved(cube) {
+        let s = 0;
+        if (cube.B[2] === "B" && cube.L[0] === "O") s++;
+        if (cube.B[0] === "B" && cube.R[2] === "R") s++;
+        if (cube.F[2] === "G" && cube.R[0] === "R") s++;
+        if (cube.F[0] === "G" && cube.L[2] === "O") s++;
+        if (cube.B[1] === "B") s++; if (cube.R[1] === "R") s++;
+        if (cube.F[1] === "G") s++; if (cube.L[1] === "O") s++;
+        return s;
+      }
+      let bestK = 0, bestScore = countSolved(c);
+      for (let k = 1; k < 4; k++) {
+        const test = cloneCube(c);
+        for (let j = 0; j < k; j++) turnSingle(test, "U");
+        const sc = countSolved(test);
+        if (sc > bestScore) { bestScore = sc; bestK = k; }
+      }
+      for (let j = 0; j < bestK; j++) turnSingle(c, "U");
+
+      const sq = 22, gap = 2, ox = 14, oy = 14;
+      let svg = `<svg viewBox="0 0 100 100" width="84" height="84">`;
+      svg += `<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/></marker></defs>`;
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          svg += `<rect x="${ox + col*(sq+gap)}" y="${oy + row*(sq+gap)}" width="${sq}" height="${sq}" rx="3.5" fill="${COLORS.Y}" stroke="#0f172a" stroke-width="1.2"/>`;
+        }
+      }
+      const bIdx = [2, 1, 0];
+      for (let col = 0; col < 3; col++) {
+        svg += `<rect x="${ox + col*(sq+gap)}" y="5" width="${sq}" height="6" rx="2" fill="${COLORS[c.B[bIdx[col]]]}"/>`;
+        svg += `<rect x="${ox + col*(sq+gap)}" y="89" width="${sq}" height="6" rx="2" fill="${COLORS[c.F[col]]}"/>`;
+      }
+      const rIdx = [2, 1, 0];
+      for (let row = 0; row < 3; row++) {
+        svg += `<rect x="5" y="${oy + row*(sq+gap)}" width="6" height="${sq}" rx="2" fill="${COLORS[c.L[row]]}"/>`;
+        svg += `<rect x="89" y="${oy + row*(sq+gap)}" width="6" height="${sq}" rx="2" fill="${COLORS[c.R[rIdx[row]]]}"/>`;
+      }
+      const center = (r, col) => [ox + col*(sq+gap) + sq/2, oy + r*(sq+gap) + sq/2];
+      const cPos = [center(0,0), center(0,2), center(2,2), center(2,0)];
+      const cornerGoal = (a, b) => ({ BO:0, BR:1, GR:2, GO:3 }[[a,b].sort().join("")] ?? -1);
+      const cAt = [cornerGoal(c.B[2], c.L[0]), cornerGoal(c.B[0], c.R[2]), cornerGoal(c.F[2], c.R[0]), cornerGoal(c.F[0], c.L[2])];
+      const ePos = [center(0,1), center(1,2), center(2,1), center(1,0)];
+      const edgeGoal = col => ({ B:0, R:1, G:2, O:3 }[col] ?? -1);
+      const eAt = [edgeGoal(c.B[1]), edgeGoal(c.R[1]), edgeGoal(c.F[1]), edgeGoal(c.L[1])];
+      function drawArrow(p1, p2, color) {
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
+        if (len < 1) return "";
+        const pad = 6;
+        return `<line x1="${(p1[0]+dx/len*pad).toFixed(1)}" y1="${(p1[1]+dy/len*pad).toFixed(1)}" x2="${(p2[0]-dx/len*(pad+2)).toFixed(1)}" y2="${(p2[1]-dy/len*(pad+2)).toFixed(1)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round" marker-end="url(#ah)"/>`;
+      }
+      for (let i = 0; i < 4; i++) {
+        if (cAt[i] !== -1 && cAt[i] !== i) svg += drawArrow(cPos[i], cPos[cAt[i]], "#0f172a");
+        if (eAt[i] !== -1 && eAt[i] !== i) svg += drawArrow(ePos[i], ePos[eAt[i]], "#dc2626");
+      }
+      return svg + `</svg>`;
+    }
+
+    function renderIsoCubeSvg(algStr, fullColors = false, setupOverride = "") {
+      const base = fullColors ? createCube("Y", "G", "R", "W", "O", "B") : {
+        U: ["X","X","X","X","Y","X","X","X","X"],
+        F: ["X","X","X","G","G","G","G","G","G"],
+        R: ["X","X","X","R","R","R","R","R","R"],
+        D: ["W","W","W","W","W","W","W","W","W"],
+        L: ["X","X","X","O","O","O","O","O","O"],
+        B: ["X","X","X","B","B","B","B","B","B"]
+      };
+      let c;
+      if (setupOverride) { c = cloneCube(base); applyAlg(c, setupOverride); }
+      else { c = getStartState(base, algStr); }
+      const ox = 50, oy = 47, ux = 12, uy = 6.5, vz = 13.5;
+      const poly = (pts, fill) => `<polygon points="${pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${fill}" stroke="#0f172a" stroke-width="1"/>`;
+      let svg = `<svg viewBox="0 0 100 100" width="86" height="86">`;
+      const topX = ox, topY = oy - 6 * uy;
+      for (let r = 0; r < 3; r++) {
+        for (let col = 0; col < 3; col++) {
+          const p0 = [topX + (col - r)*ux, topY + (col + r)*uy];
+          const p1 = [topX + (col + 1 - r)*ux, topY + (col + 1 + r)*uy];
+          const p2 = [topX + (col - r)*ux, topY + (col + r + 2)*uy];
+          const p3 = [topX + (col - 1 - r)*ux, topY + (col + r + 1)*uy];
+          svg += poly([p0, p1, p2, p3], COLORS[c.U[r*3 + col]]);
+        }
+      }
+      const flX = topX - 3 * ux, flY = topY + 3 * uy;
+      for (let r = 0; r < 3; r++) {
+        for (let col = 0; col < 3; col++) {
+          const p0 = [flX + col*ux, flY + col*uy + r*vz];
+          const p1 = [flX + (col+1)*ux, flY + (col+1)*uy + r*vz];
+          const p2 = [flX + (col+1)*ux, flY + (col+1)*uy + (r+1)*vz];
+          const p3 = [flX + col*ux, flY + col*uy + (r+1)*vz];
+          svg += poly([p0, p1, p2, p3], COLORS[c.F[r*3 + col]]);
+        }
+      }
+      for (let r = 0; r < 3; r++) {
+        for (let col = 0; col < 3; col++) {
+          const p0 = [ox + col*ux, oy - col*uy + r*vz];
+          const p1 = [ox + (col+1)*ux, oy - (col+1)*uy + r*vz];
+          const p2 = [ox + (col+1)*ux, oy - (col+1)*uy + (r+1)*vz];
+          const p3 = [ox + col*ux, oy - col*uy + (r+1)*vz];
+          svg += poly([p0, p1, p2, p3], COLORS[c.R[r*3 + col]]);
+        }
+      }
+      if (!fullColors) {
+        const bIdx = [2, 1, 0];
+        for (let col = 0; col < 3; col++) {
+          const st = c.B[bIdx[col]];
+          if (st !== "X") {
+            const bx = topX + col*ux + 3, by = topY + col*uy - 5;
+            svg += `<polygon points="${bx},${by} ${bx+ux-2},${by+uy-1} ${bx+ux-2},${by+uy+3} ${bx},${by+4}" fill="${COLORS[st]}" stroke="#0f172a" stroke-width="0.8"/>`;
+          }
+        }
+        for (let r = 0; r < 3; r++) {
+          const st = c.L[r];
+          if (st !== "X") {
+            const lx = topX - r*ux - 3, ly = topY + r*uy - 5;
+            svg += `<polygon points="${lx},${ly} ${lx-ux+2},${ly+uy-1} ${lx-ux+2},${ly+uy+3} ${lx},${ly+4}" fill="${COLORS[st]}" stroke="#0f172a" stroke-width="0.8"/>`;
+          }
+        }
+      }
+      return svg + `</svg>`;
+    }
+
+    // =========================================================================
+    // 5. DỮ LIỆU CƠ BẢN 4 PHẦN (TẦNG 1, TẦNG 2, MẶT VÀNG, TẦNG 3)
+    // =========================================================================
+    const BEGINNER_CASES = [
+      { id: "b1",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.1 Dấu Cộng Trắng (Khớp 4 tâm bên)", alg: "F2 R2 U' B2 L2", setup: "L2 B2 U R2 F2", svgMode: "isoFull", camWhite: true, tip: "Đưa 4 cạnh Trắng lên quanh tâm Vàng (Hoa cúc), xoay khớp tâm bên rồi lật xuống mặt Trắng ở đáy." },
+      { id: "b2",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.2 Góc Trắng hướng sang PHẢI", alg: "R U R' U'", setup: "U R U' R'", svgMode: "isoFull", tip: "Viên góc có mặt Trắng quay sang phải: Xoay 1 lần Sexy Move (Lên - Qua - Xuống - Về)." },
+      { id: "b3",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.3 Góc Trắng hướng ra TRƯỚC", alg: "U R U' R'", setup: "R U R' U'", svgMode: "isoFull", tip: "Viên góc có mặt Trắng nhìn thẳng ra trước: Xoay U R U' R' (hoặc lặp R U R' U' 5 lần)." },
+      { id: "b4",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.4 Góc Trắng ngửa LÊN TRÊN", alg: "R U R' U' R U R' U' R U R' U'", setup: "R U R' U' R U R' U' R U R' U'", svgMode: "isoFull", tip: "Mặt Trắng ngửa thẳng lên trời: Lặp lại R U R' U' đúng 3 lần là góc tự rơi xuống đáy." },
+
+      { id: "b5",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.1 Đưa cạnh tầng trên xuống khe PHẢI", alg: "U R U' R' U' F' U F", setup: "F' U' F U R U R' U'", svgMode: "isoFull", tip: "Khớp cạnh với tâm mặt trước thành chữ T ngược. Màu trên trùng tâm bên PHẢI." },
+      { id: "b6",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.2 Đưa cạnh tầng trên xuống khe TRÁI", alg: "U' L' U L U F U' F'", setup: "F U F' U' L' U' L U", svgMode: "isoFull", tip: "Khớp cạnh với tâm mặt trước thành chữ T ngược. Màu trên trùng tâm bên TRÁI." },
+      { id: "b7",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.3 Cạnh bị kẹt sai chiều trong khe", alg: "U R U' R' U' F' U F U2 U R U' R' U' F' U F", setup: "F' U' F U R U R' U' U2 F' U' F U R U R' U'", svgMode: "isoFull", tip: "Dùng công thức đẩy phải để đẩy cạnh kẹt lên tầng U, rồi đưa xuống lại cho đúng chiều." },
+
+      { id: "b8",  part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.1 Hình Chấm (0 cạnh Vàng)", alg: "F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'", setup: "F R U R' U' F' f R U R' U' f'", svgMode: "oll", tip: "Chỉ có tâm Vàng ở giữa: Xoay F R U R' U' F' sẽ ra chữ L ngược, đặt góc 9h-12h làm tiếp." },
+      { id: "b9",  part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.2 Hình Chữ L Ngược (Góc 9h - 12h)", alg: "F R U R' U' F' F R U R' U' F'", setup: "F R U R' U' F'", svgMode: "oll", tip: "Đặt 2 cạnh Vàng hướng lên trên (12h) và sang trái (9h), xoay công thức 2 lần là ra Dấu cộng Vàng." },
+      { id: "b10", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.3 Đường Thẳng Ngang (9h - 3h)", alg: "F R U R' U' F'", setup: "F U R U' R' F'", svgMode: "oll", tip: "Đặt đường thẳng Vàng nằm ngang rồi xoay F R U R' U' F' 1 lần là hoàn thành Dấu cộng Vàng." },
+      { id: "b11", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.1 Hình Con Cá thuận (Sune)", alg: "R U R' U R U2 R'", setup: "R U2 R' U' R U' R'", svgMode: "oll", tip: "Có đúng 1 góc Vàng ở góc trước-trái (7h). Xoay 1 lần Sune là full Vàng." },
+      { id: "b12", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.2 Hình Con Cá ngược (Anti-Sune)", alg: "R U2 R' U' R U' R'", setup: "R U R' U R U2 R'", svgMode: "oll", tip: "1 góc Vàng ở góc sau-phải (2h), mặt trước-phải có màu Vàng." },
+      { id: "b13", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.3 Hình Chữ H (4 góc chiếu trái-phải)", alg: "R U2 R' U' R U R' U' R U' R'", setup: "R U R' U R U' R' U R U2 R'", svgMode: "oll", tip: "Chỉ có dấu cộng Vàng, 2 cặp góc chiếu ra 2 bên Trái và Phải." },
+      { id: "b14", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.4 Hình Pi (2 góc trái, 2 góc trước-sau)", alg: "R U2 R2 U' R2 U' R2 U2 R", setup: "R' U2 R2 U R2 U R2 U2 R'", svgMode: "oll", tip: "1 cặp góc Vàng quay sang trái, 2 góc còn lại quay trước và sau." },
+      { id: "b15", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.5 Đầu Xe Tăng (2 góc chiếu mặt trước)", alg: "R2 D R' U2 R D' R' U2 R'", setup: "R U2 R D R' U2 R D' R2", svgMode: "oll", tip: "2 góc Vàng đều nằm ở mặt trước (F) nhìn thẳng về phía bạn." },
+      { id: "b16", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.6 Hình Chữ T (2 góc lệch trái)", alg: "r U R' U' r' F R F'", setup: "F R' F' r U R U' r'", svgMode: "oll", tip: "2 góc Vàng nằm bên trái, 1 hướng lên sau và 1 hướng xuống trước." },
+      { id: "b17", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.7 Hình Cái Nơ (2 góc chéo)", alg: "F' r U R' U' r' F R", setup: "R' F' r U R U' r' F", svgMode: "oll", tip: "2 góc Vàng nằm chéo nhau ở góc trước-phải và sau-trái." },
+
+      { id: "b18", part: "p4", pName: "Phần 4: Tầng 3 — Đúng Vị Trí 4 Góc & Hoàn Tất 4 Cạnh", name: "4.1 Đổi 2 góc khi có 1 cặp Đèn Pha (Đặt ra Sau)", alg: "U R U' L' U R' U' L", setup: "L' U R U' L U R' U'", svgMode: "pll", tip: "Tìm mặt có 2 góc cùng màu đặt ra mặt Sau (B), rồi xoay Niklas." },
+      { id: "b19", part: "p4", pName: "Phần 4: Tầng 3 — Đúng Vị Trí 4 Góc & Hoàn Tất 4 Cạnh", name: "4.2 Đổi 2 góc chéo (Không có Đèn Pha)", alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", setup: "F R' F' R U R U' R' F R U' R' U R U R' F'", svgMode: "pll", tip: "Không thấy cặp góc cùng màu nào: dùng Y Perm để giải 4 góc trong 1 lần." },
+      { id: "b20", part: "p4", pName: "Phần 4: Tầng 3 — Đúng Vị Trí 4 Góc & Hoàn Tất 4 Cạnh", name: "4.3 Xoay 3 cạnh Ngược Kim Đồng Hồ (Ua)", alg: "R U' R U R U R U' R' U' R2", setup: "R2 U R U R' U' R' U' R' U R'", svgMode: "pll", tip: "Đặt mặt đã hoàn chỉnh ra mặt Sau (B). 3 cạnh còn lại xoay ngược kim đồng hồ." },
+      { id: "b21", part: "p4", pName: "Phần 4: Tầng 3 — Đúng Vị Trí 4 Góc & Hoàn Tất 4 Cạnh", name: "4.4 Xoay 3 cạnh Cùng Kim Đồng Hồ (Ub)", alg: "R2 U R U R' U' R' U' R' U R'", setup: "R U' R U R U R U' R' U' R2", svgMode: "pll", tip: "Đặt mặt đã hoàn chỉnh ra mặt Sau (B). 3 cạnh còn lại xoay cùng kim đồng hồ." },
+      { id: "b22", part: "p4", pName: "Phần 4: Tầng 3 — Đúng Vị Trí 4 Góc & Hoàn Tất 4 Cạnh", name: "4.5 Đổi 2 cặp cạnh đối nhau (H Perm)", alg: "M2 U M2 U2 M2 U M2", setup: "M2 U' M2 U2 M2 U' M2", svgMode: "pll", tip: "4 cạnh bị đổi đối diện nhau Trước-Sau và Trái-Phải. Siêu dễ nhớ!" }
+    ];
+
+    const F2L_CASES = [
+      { id: 1,  group: "basic", gName: "1. Cơ bản (4)", name: "F2L 1 — Đưa vào khe phải", alg: "U R U' R'", tip: "Tách sẵn, trắng nhìn phải." },
+      { id: 2,  group: "basic", gName: "1. Cơ bản (4)", name: "F2L 2 — Đưa vào khe sau", alg: "y' U' R' U R", tip: "Trắng nhìn trước: xoay y' lắp khe sau." },
+      { id: 3,  group: "basic", gName: "1. Cơ bản (4)", name: "F2L 3 — Cặp nối sẵn (Trước)", alg: "F' U' F", tip: "Cặp nối sẵn, trắng hướng trước." },
+      { id: 4,  group: "basic", gName: "1. Cơ bản (4)", name: "F2L 4 — Cặp nối sẵn (Phải)", alg: "R U R'", tip: "Cặp nối sẵn, trắng hướng phải." },
+      { id: 5,  group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 5 — Tách ghép (Trắng phải)", alg: "U' R U R' U2 R U' R'", tip: "Giấu góc rồi đưa cạnh lại." },
+      { id: 6,  group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 6 — Tách ghép (Trắng trước)", alg: "y' U R' U' R U2 R' U R", tip: "Đối xứng của F2L 5." },
+      { id: 7,  group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 7 — Cạnh xa, trắng phải", alg: "U' R U2 R' U2 R U' R'", tip: "Đẩy cạnh 2 lần tạo cặp." },
+      { id: 8,  group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 8 — Cạnh xa, trắng trước", alg: "y' U R' U2 R U2 R' U R", tip: "Đối xứng F2L 7." },
+      { id: 9,  group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 9 — Cạnh kề sau, khác màu", alg: "U' R U' R' U F' U' F", tip: "Tách nhanh lắp qua mặt F." },
+      { id: 10, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 10 — Cạnh kề sau, cùng màu", alg: "U' R U R' U R U R'", tip: "Chỉ dùng R-U cực mượt." },
+      { id: 11, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 11 — Cạnh dính sai (Phải)", alg: "U' R U2 R' U F' U' F", tip: "Tách bằng R U2 R' rồi F' U' F." },
+      { id: 12, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 12 — Cạnh dính sai (Trước)", alg: "R U' R' U R U' R' U2 R U' R'", tip: "Chỉ R và U không xoay khối." },
+      { id: 13, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 13 — Dính sai mặt (Trước)", alg: "y' U R' U R U' R' U' R", tip: "Xoay y' xử lý bằng tay phải." },
+      { id: 14, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 14 — Dính cạnh bên (Phải)", alg: "U' R U' R' U R U R'", tip: "8 bước R-U siêu nhanh." },
+      { id: 15, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 15 — Dính trước-phải", alg: "R U R' U2 R U' R' U R U' R'", tip: "Tách bằng U2 rồi lắp." },
+      { id: 16, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 16 — Ghép nhanh qua F", alg: "R U' R' U2 F' U' F", tip: "Cạnh UB, góc UFR trắng phải." },
+      { id: 17, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 17 — Trắng LÊN (Cạnh trước)", alg: "R U2 R' U' R U R'", tip: "Khớp màu cạnh với tâm trước." },
+      { id: 18, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 18 — Trắng LÊN (Cạnh phải)", alg: "y' R' U2 R U R' U' R", tip: "Đối xứng F2L 17." },
+      { id: 19, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 19 — Trắng LÊN (Cạnh xa F)", alg: "U R U2 R' U R U' R'", tip: "Đưa cạnh sát góc trắng ngửa." },
+      { id: 20, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 20 — Trắng LÊN (Cạnh xa R)", alg: "y' U' R' U2 R U' R' U R", tip: "Đối xứng F2L 19." },
+      { id: 21, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 21 — Trắng LÊN (Đối diện)", alg: "U2 R U R' U R U' R'", tip: "U2 + R U R' + U + F2L 1." },
+      { id: 22, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 22 — Trắng LÊN (Wide r)", alg: "r U' r' U2 r U r'", tip: "Dùng r 2 lớp không cần xoay khối." },
+      { id: 23, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 23 — Dính cặp Trắng LÊN (R)", alg: "U2 R2 U2 R' U' R U' R2", tip: "Thủ thuật R2 siêu mượt." },
+      { id: 24, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 24 — Dính cặp Trắng LÊN (F)", alg: "F U R U' R' F' R U' R'", tip: "F-Sexy-F' lật cạnh rồi lắp." },
+      { id: 25, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 25 — Cạnh đúng, trắng lên", alg: "U' R' F R F' R U R'", tip: "Hedgeslammer + lắp cặp." },
+      { id: 26, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 26 — Cạnh sai, trắng lên", alg: "U R U' R' F R' F' R", tip: "Đẩy vào + Sledgehammer." },
+      { id: 27, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 27 — Cạnh đúng, trắng phải", alg: "R U' R' U R U' R'", tip: "7 bước R-U mượt nhất." },
+      { id: 28, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 28 — Cạnh đúng, trắng trước", alg: "R U R' U' F R' F' R", tip: "Sexy + Sledgehammer." },
+      { id: 29, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 29 — Cạnh lật, trắng phải", alg: "R' F R F' U R U' R'", tip: "Hedgeslammer + F2L 1." },
+      { id: 30, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 30 — Cạnh lật, trắng trước", alg: "R U R' U' R U R'", tip: "Lôi lên ghép luôn 7 bước." },
+      { id: 31, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 31 — Góc đúng, cạnh sai mặt", alg: "U' R' F R F' R U' R'", tip: "Lật cạnh bằng F rồi lắp." },
+      { id: 32, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 32 — Góc đúng, cạnh cùng mặt", alg: "U R U' R' U R U' R' U R U' R'", tip: "Lặp tổ hợp 3 lần siêu dễ nhớ." },
+      { id: 33, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 33 — Góc phải, cạnh khớp F", alg: "U' R U' R' U2 R U' R'", tip: "Đưa góc lên thẳng thành cặp." },
+      { id: 34, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 34 — Góc trước, cạnh khớp R", alg: "U R U R' U2 R U R'", tip: "Đối xứng F2L 33." },
+      { id: 35, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 35 — Góc phải, cạnh đối", alg: "U' R U R' U F' U' F", tip: "Tách lên tầng U lắp qua F." },
+      { id: 36, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 36 — Góc trước, cạnh đối", alg: "U2 R' F R F' U2 R U R'", tip: "Hedgeslammer lật cạnh." },
+      { id: 37, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 37 — Góc đúng, cạnh lật ngược", alg: "R2 U2 F R2 F' U2 R' U R'", tip: "Lật tại chỗ không xoay khối." },
+      { id: 38, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 38 — Cạnh đúng, góc phải", alg: "R U' R' U' R U R' U2 R U' R'", tip: "Lôi ra tách rồi lắp lại." },
+      { id: 39, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 39 — Cạnh đúng, góc trước", alg: "R U' R' U R U2 R' U R U' R'", tip: "Chỉ dùng R và U." },
+      { id: 40, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 40 — Cả 2 lật sai (Phải)", alg: "R U' R' F R U R' U' F' R U' R'", tip: "Tách + OLL chữ T + lắp." },
+      { id: 41, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 41 — Cả 2 lật sai (Trước)", alg: "R U R' U' R U' R' U2 y' R' U' R", tip: "Đẩy lên rồi xoay y' hoàn tất." }
+    ];
+
+    const OLL_CASES = [
+      { id: 27, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 27 — Sune (Con cá)", alg: "R U R' U R U2 R'", twoLook: true, tip: "1 góc vàng ở góc trước-trái (7h). Dễ nhất hệ OLL." },
+      { id: 26, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 26 — Anti-Sune", alg: "R U2 R' U' R U' R'", twoLook: true, tip: "1 góc vàng ở góc 2h, vàng chiếu trước-phải." },
+      { id: 21, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 21 — Chữ H (2 đèn pha)", alg: "R U2 R' U' R U R' U' R U' R'", twoLook: true, tip: "4 góc vàng chiếu sang trái và phải." },
+      { id: 22, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 22 — Pi (Bruno)", alg: "R U2 R2 U' R2 U' R2 U2 R", twoLook: true, tip: "1 cặp đèn pha bên trái, 2 góc phải chiếu trước-sau." },
+      { id: 23, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 23 — Headlights (Chữ U)", alg: "R2 D R' U2 R D' R' U2 R'", twoLook: true, tip: "2 góc vàng chiếu thẳng về mặt trước." },
+      { id: 24, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 24 — Chameleon (Chữ T)", alg: "r U R' U' r' F R F'", twoLook: true, tip: "2 góc vàng bên trái chiếu lên-dưới." },
+      { id: 25, group: "Cross", gName: "Chữ Thập (2-Look OLL)", name: "OLL 25 — Bowtie (Nơ / L)", alg: "F' r U R' U' r' F R", twoLook: true, tip: "2 góc vàng nằm chéo nhau." },
+
+      { id: 1,  group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 1 — Runway", alg: "R U2 R2 F R F' U2 R' F R F'", tip: "Không có cạnh vàng nào, 2 đèn pha trái-phải." },
+      { id: 2,  group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 2 — Zamboni", alg: "F R U R' U' F' f R U R' U' f'", tip: "F-Sexy-F' + f-Sexy-f' siêu dễ nhớ." },
+      { id: 3,  group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 3 — Anti-Mouse", alg: "f R U R' U' f' U' F R U R' U' F'", tip: "f-Sexy-f' + U' + F-Sexy-F'." },
+      { id: 4,  group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 4 — Mouse", alg: "f R U R' U' f' U F R U R' U' F'", tip: "Giống OLL 3 nhưng bước giữa là U." },
+      { id: 17, group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 17 — Slash", alg: "R U R' U R' F R F' U2 R' F R F'", tip: "2 góc vàng chéo ở 11h và 5h." },
+      { id: 18, group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 18 — Crown", alg: "r U R' U R U2 r2 U' R U' R' U2 r", tip: "Wide Sune + Wide Anti-Sune." },
+      { id: 19, group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 19 — Bunny", alg: "M U R U R' U' M' R' F R F'", tip: "M + U + Sexy + M' + Sledgehammer." },
+      { id: 20, group: "Dot", gName: "Nhóm Chấm — 0 cạnh Vàng (8)", name: "OLL 20 — Chữ X", alg: "r U R' U' M2 U R U' R' U' M'", tip: "4 góc vàng + tâm vàng thành chữ X." },
+
+      { id: 33, group: "T", gName: "Nhóm T / C / W (6)", name: "OLL 33 — Chữ T (Key)", alg: "R U R' U' R' F R F'", tip: "Sexy Move + Sledgehammer." },
+      { id: 45, group: "T", gName: "Nhóm T / C / W (6)", name: "OLL 45 — Chữ T (Suit up)", alg: "F R U R' U' F'", tip: "Công thức tạo dấu cộng Vàng cơ bản." },
+      { id: 34, group: "T", gName: "Nhóm T / C / W (6)", name: "OLL 34 — Chữ C (City)", alg: "R U R2 U' R' F R U R U' F'", tip: "Hình chữ C nằm ngửa." },
+      { id: 46, group: "T", gName: "Nhóm T / C / W (6)", name: "OLL 46 — Chữ C (Đèn pha)", alg: "R' U' R' F R F' U R", tip: "Ngắn gọn chỉ 8 bước." },
+      { id: 36, group: "T", gName: "Nhóm T / C / W (6)", name: "OLL 36 — Chữ W (Sea Mew)", alg: "L' U' L U' L' U L U L F' L' F", tip: "Chữ W nghiêng trái." },
+      { id: 38, group: "T", gName: "Nhóm T / C / W (6)", name: "OLL 38 — Chữ W (Mario)", alg: "R U R' U R U' R' U' R' F R F'", tip: "Chữ W nghiêng phải." },
+
+      { id: 5,  group: "Square", gName: "Nhóm Vuông & Đúng Góc (4)", name: "OLL 5 — Vuông Trái", alg: "r' U2 R U R' U r", tip: "Khối vuông 2x2 ở sau-phải." },
+      { id: 6,  group: "Square", gName: "Nhóm Vuông & Đúng Góc (4)", name: "OLL 6 — Vuông Phải", alg: "r U2 R' U' R U' r'", tip: "Khối vuông 2x2 ở trước-phải." },
+      { id: 28, group: "Square", gName: "Nhóm Vuông & Đúng Góc (4)", name: "OLL 28 — Mũi tên", alg: "r U R' U' r' R U R U' R'", tip: "4 góc đúng, thiếu 2 cạnh kề." },
+      { id: 57, group: "Square", gName: "Nhóm Vuông & Đúng Góc (4)", name: "OLL 57 — Chữ H (Xác ướp)", alg: "R U R' U' M' U R U' r'", tip: "4 góc đúng, thiếu 2 cạnh đối." },
+
+      { id: 31, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 31 — Chữ P (Couch)", alg: "R' U' F U R U' R' F' R", tip: "Chữ P ngược bên phải." },
+      { id: 32, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 32 — Chữ P (Anti-Couch)", alg: "L U F' U' L' U L F L'", tip: "Đối xứng tay trái OLL 31." },
+      { id: 43, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 43 — Chữ P (6 bước)", alg: "R' U' F' U F R", tip: "Chỉ 6 bước, 3 vàng bên phải." },
+      { id: 44, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 44 — Chữ P (f-Sexy-f')", alg: "f R U R' U' f'", tip: "Giống OLL 45 nhưng xoay 2 lớp f." },
+      { id: 51, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 51 — Chữ I (Nắp chai)", alg: "f R U R' U' R U R' U' f'", tip: "f + 2 lần Sexy Move + f'." },
+      { id: 52, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 52 — Chữ I (Nồi cơm)", alg: "R' F' U' F U' R U R' U R", tip: "Thanh I dọc giữa, 3 vàng bên trái." },
+      { id: 55, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 55 — Chữ I (Cao tốc)", alg: "R U2 R2 U' R U' R' U2 F R F'", tip: "Thanh I giữa, 2 thanh 3 vàng 2 bên." },
+      { id: 56, group: "P", gName: "Nhóm P & Chữ I (8)", name: "OLL 56 — Chữ I (Đèn đường)", alg: "r U r' U R U' R' U R U' R' r U' r'", tip: "r U r' + 2x Sexy + r U' r'." },
+
+      { id: 9,  group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 9 — Diều (Kite)", alg: "R U R' U' R' F R2 U R' U' F'", tip: "Con cá nhìn xuống 7h." },
+      { id: 10, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 10 — Anti-Kite", alg: "R U R' U R' F R F' R U2 R'", tip: "Đối xứng OLL 9." },
+      { id: 35, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 35 — Cá lớn", alg: "R U2 R2 F R F' R U2 R'", tip: "Cá 2 vây đối xứng." },
+      { id: 37, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 37 — Cá gắn", alg: "F R' F' R U R U' R'", tip: "Chỉ 8 bước siêu nhanh." },
+      { id: 13, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 13 — Quân Mã (Súng)", alg: "F U R U' R2 F' R U R U' R'", tip: "Chữ L quân mã, thanh 3 mặt trước." },
+      { id: 14, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 14 — Anti-Gun", alg: "R' F R U R' F' R F U' F'", tip: "Đối xứng OLL 13." },
+      { id: 15, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 15 — Gạt kính", alg: "r' U' r R' U' R U r' U r", tip: "r' U' r + R' U' R + r' U r." },
+      { id: 16, group: "Fish", gName: "Nhóm Cá & Quân Mã (8)", name: "OLL 16 — Anti-Squeegee", alg: "r U r' R U R' U' r U' r'", tip: "r U r' + Sexy + r U' r'." },
+
+      { id: 7,  group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 7 — Tia sét (Wide Sune)", alg: "r U R' U R U2 r'", tip: "Sune xoay 2 lớp ở đầu và cuối." },
+      { id: 8,  group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 8 — Tia sét ngược", alg: "r' U' R U' R' U2 r", tip: "Đối xứng OLL 7." },
+      { id: 11, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 11 — Tia sét (Dưới)", alg: "r' R2 U R' U R U2 R' U M'", tip: "Tia sét hướng xuống." },
+      { id: 12, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 12 — Tia sét (Trên)", alg: "M' R' U' R U' R' U2 R U' M", tip: "Đối xứng OLL 11." },
+      { id: 39, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 39 — Tia sét lớn (Trái)", alg: "L F' L' U' L U F U' L'", tip: "Chữ Z lớn hướng trái." },
+      { id: 40, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 40 — Tia sét lớn (Phải)", alg: "R' F R U R' U' F' U R", tip: "Chữ Z lớn hướng phải." },
+      { id: 29, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 29 — Hình Khó 1", alg: "R U R' U' R U' R' F' U' F R U R'", tip: "Awkward 1." },
+      { id: 30, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 30 — Hình Khó 2", alg: "F R' F R2 U' R' U' R U R' F2", tip: "Đối xứng OLL 29." },
+      { id: 41, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 41 — Hình Khó 3 (Sune+T)", alg: "R U R' U R U2 R' F R U R' U' F'", tip: "Sune + OLL 45 siêu dễ nhớ." },
+      { id: 42, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 42 — Hình Khó 4", alg: "R' U' R U' R' U2 R F R U R' U' F'", tip: "Anti-Sune ngược + OLL 45." },
+      { id: 47, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 47 — Chữ L nhỏ 1", alg: "F' L' U' L U L' U' L U F", tip: "F' + 2x Sexy trái + F." },
+      { id: 48, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 48 — Chữ L nhỏ 2", alg: "F R U R' U' R U R' U' F'", tip: "F + 2x Sexy phải + F'." },
+      { id: 49, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 49 — Chữ L nhỏ 3 (r2)", alg: "r U' r2 U r2 U r2 U' r", tip: "Nhịp r-r2 cực kỳ nhanh." },
+      { id: 50, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 50 — Chữ L nhỏ 4 (r'2)", alg: "r' U r2 U' r2 U' r2 U r'", tip: "Đối xứng OLL 49." },
+      { id: 53, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 53 — Chảo rán (Trái)", alg: "r' U' R U' R' U R U' R' U2 r", tip: "Chữ L nhỏ hướng lên-trái." },
+      { id: 54, group: "Lightning", gName: "Nhóm Sét, Hình Khó & Chữ L nhỏ (16)", name: "OLL 54 — Chảo rán (Phải)", alg: "r U R' U R U' R' U R U2 r'", tip: "Chữ L nhỏ hướng xuống-phải." }
+    ];
+
+    const PLL_CASES = [
+      { id: "Ua", group: "edges", gName: "1. Chỉ đổi Cạnh (4)", name: "Ua Perm (Ngược KĐH)", alg: "R U' R U R U R U' R' U' R2", alt: "M2 U M U2 M' U M2", twoLook: true, tip: "1 cạnh hoàn chỉnh ở sau (B). 3 cạnh xoay ngược KĐH." },
+      { id: "Ub", group: "edges", gName: "1. Chỉ đổi Cạnh (4)", name: "Ub Perm (Cùng KĐH)", alg: "R2 U R U R' U' R' U' R' U R'", alt: "M2 U' M U2 M' U' M2", twoLook: true, tip: "1 cạnh hoàn chỉnh ở sau (B). 3 cạnh xoay cùng KĐH." },
+      { id: "H",  group: "edges", gName: "1. Chỉ đổi Cạnh (4)", name: "H Perm (Đổi đối diện)", alg: "M2 U M2 U2 M2 U M2", twoLook: true, tip: "Đổi cặp cạnh Trước-Sau và Trái-Phải." },
+      { id: "Z",  group: "edges", gName: "1. Chỉ đổi Cạnh (4)", name: "Z Perm (Đổi chéo kề)", alg: "M' U M2 U M2 U M' U2 M2", twoLook: true, tip: "Đổi 2 cặp cạnh kề nhau." },
+      { id: "Aa", group: "corners", gName: "2. Chỉ đổi Góc (3)", name: "Aa Perm (3 Góc)", alg: "x R' U R' D2 R U' R' D2 R2 x'", twoLook: true, tip: "Khối 2x2 hoàn chỉnh ở góc sau-trái (UBL)." },
+      { id: "Ab", group: "corners", gName: "2. Chỉ đổi Góc (3)", name: "Ab Perm (3 Góc ngược)", alg: "x R2 D2 R U R' D2 R U' R x'", tip: "Khối 2x2 hoàn chỉnh ở góc trước-trái (UFL)." },
+      { id: "E",  group: "corners", gName: "2. Chỉ đổi Góc (3)", name: "E Perm (Đổi 2 cặp góc)", alg: "x' R U' R' D R U R' D' R U R' D R U' R' D' x", tip: "Đổi góc Trước-Sau ở cả 2 bên Trái và Phải." },
+      { id: "T",  group: "adj", gName: "3. Đổi 2 Góc Kề (6)", name: "T Perm (Chữ T)", alg: "R U R' U' R' F R2 U' R' U' R U R' F'", twoLook: true, tip: "Đèn pha trái, 2 khối 2x1 trên và dưới." },
+      { id: "Jb", group: "adj", gName: "3. Đổi 2 Góc Kề (6)", name: "Jb Perm (Nhanh nhất)", alg: "R U R' F' R U R' U' R' F R2 U' R' U'", tip: "Thanh 3 màu hoàn chỉnh bên trái (L)." },
+      { id: "Ja", group: "adj", gName: "3. Đổi 2 Góc Kề (6)", name: "Ja Perm", alg: "x R2 F R F' R U2 r' U r U2 x'", alt: "L' U' L F L' U' L U L F' L2 U L U", tip: "Đối xứng của Jb." },
+      { id: "Ra", group: "adj", gName: "3. Đổi 2 Góc Kề (6)", name: "Ra Perm", alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'", tip: "Đèn pha trái, khối 2x1 ở mặt trước." },
+      { id: "Rb", group: "adj", gName: "3. Đổi 2 Góc Kề (6)", name: "Rb Perm", alg: "R' U2 R U2 R' F R U R' U' R' F' R2 U'", tip: "Đèn pha sau, khối 2x1 bên phải." },
+      { id: "F",  group: "adj", gName: "3. Đổi 2 Góc Kề (6)", name: "F Perm", alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", tip: "Thanh 3 màu bên trái, 3 mặt còn lại không có 2x1." },
+      { id: "Y",  group: "diag", gName: "4. Đổi 2 Góc Chéo (4)", name: "Y Perm (Chữ Y)", alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", twoLook: true, tip: "2 khối 2x1 nối nhau ở góc trên-trái." },
+      { id: "V",  group: "diag", gName: "4. Đổi 2 Góc Chéo (4)", name: "V Perm", alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", tip: "Khối 2x2 ở góc trước-trái (UFL)." },
+      { id: "Na", group: "diag", gName: "4. Đổi 2 Góc Chéo (4)", name: "Na Perm", alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", tip: "4 mặt có khối 2x1 lệch phải." },
+      { id: "Nb", group: "diag", gName: "4. Đổi 2 Góc Chéo (4)", name: "Nb Perm", alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", tip: "4 mặt có khối 2x1 lệch trái." },
+      { id: "Ga", group: "gperm", gName: "5. Nhóm G Perm (4)", name: "Ga Perm", alg: "R2 U R' U R' U' R U' R2 U' D R' U R D'", tip: "Đèn pha trái, khối 2x1 ở trước-phải." },
+      { id: "Gb", group: "gperm", gName: "5. Nhóm G Perm (4)", name: "Gb Perm", alg: "R' U' R U D' R2 U R' U R U' R U' R2 D", tip: "Đèn pha trái, khối 2x1 ở sau-phải." },
+      { id: "Gc", group: "gperm", gName: "5. Nhóm G Perm (4)", name: "Gc Perm", alg: "R2 U' R U' R U R' U R2 U D' R U' R' D", tip: "Đèn pha trái, khối 2x1 ở mặt sau." },
+      { id: "Gd", group: "gperm", gName: "5. Nhóm G Perm (4)", name: "Gd Perm", alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'", tip: "Đèn pha trái, khối 2x1 ở mặt trước." }
+    ];
+
+    // =========================================================================
+    // 6. QUẢN LÝ TIẾN ĐỘ ĐÃ THUỘC & PHÒNG HỌC 3D
+    // =========================================================================
+    let learnedSet = new Set(JSON.parse(localStorage.getItem("cm_learned") || "[]"));
+    let practiceStats = JSON.parse(localStorage.getItem("cm_pstats") || "{}");
+    let selectedQueueKeys = new Set();
+
+    function saveLearned() { localStorage.setItem("cm_learned", JSON.stringify([...learnedSet])); updateProgressCounts(); }
+    function savePracticeStats() { localStorage.setItem("cm_pstats", JSON.stringify(practiceStats)); }
+
+    window.toggleLearned = function(key) {
+      if (learnedSet.has(key)) learnedSet.delete(key);
+      else learnedSet.add(key);
+      saveLearned();
+      renderBeginner();
+      renderAllCaseGrids();
+    };
+
+    function updateProgressCounts() {
+      document.getElementById("beg-progress").textContent = `${BEGINNER_CASES.filter(c => learnedSet.has("beg-" + c.id)).length} / ${BEGINNER_CASES.length}`;
+      document.getElementById("f2l-progress").textContent = `${F2L_CASES.filter(c => learnedSet.has("f2l-" + c.id)).length} / 41`;
+      document.getElementById("oll-progress").textContent = `${OLL_CASES.filter(c => learnedSet.has("oll-" + c.id)).length} / 57`;
+      document.getElementById("pll-progress").textContent = `${PLL_CASES.filter(c => learnedSet.has("pll-" + c.id)).length} / 21`;
+    }
+
+    function getCaseByKey(key) {
+      const [type, id] = key.split("-");
+      if (type === "beg") { const c = BEGINNER_CASES.find(x => x.id === id); return c ? { ...c, key, type: "beg" } : null; }
+      if (type === "f2l") { const c = F2L_CASES.find(x => String(x.id) === id); return c ? { ...c, key, type: "f2l" } : null; }
+      if (type === "oll") { const c = OLL_CASES.find(x => String(x.id) === id); return c ? { ...c, key, type: "oll" } : null; }
+      if (type === "pll") { const c = PLL_CASES.find(x => String(x.id) === id); return c ? { ...c, key, type: "pll" } : null; }
+      return null;
+    }
+
+    window.toggleQueueSelect = function(key) {
+      if (selectedQueueKeys.has(key)) selectedQueueKeys.delete(key);
+      else selectedQueueKeys.add(key);
+      const bar = document.getElementById("floating-queue-bar");
+      document.getElementById("queue-count").textContent = selectedQueueKeys.size;
+      bar.classList.toggle("visible", selectedQueueKeys.size > 0);
+      renderBeginner();
+      renderAllCaseGrids();
+    };
+
+    document.getElementById("clear-queue-btn").addEventListener("click", () => {
+      selectedQueueKeys.clear();
+      document.getElementById("floating-queue-bar").classList.remove("visible");
+      renderBeginner();
+      renderAllCaseGrids();
+    });
+    document.getElementById("start-queue-btn").addEventListener("click", () => {
+      const keys = [...selectedQueueKeys];
+      if (keys.length) openPracticeQueue(keys, 0);
+    });
+
+    let practiceCube3D = null, practiceQueue = [], practiceIdx = 0, practiceModalOpen = false;
+    let practiceAufRandom = false, practiceCurrentAuf = "", practiceHideSol = false;
+    let pTokens = [], pStepIdx = 0, pPlaying = false, pInitialCubeState = null;
+    let pTimerState = "idle", pHoldTimer = null, pRunRaf = null, pStartTime = 0, pBlockRelease = 0;
+
+    function pickRandomAuf() { const opts = ["", "U", "U'", "U2"]; return opts[Math.floor(Math.random() * opts.length)]; }
+    function getSetupScramble(item) {
+      let base = item.setup || invertAlg(item.alg);
+      if (practiceAufRandom && item.type !== "beg") {
+        if (!practiceCurrentAuf) practiceCurrentAuf = pickRandomAuf();
+        if (practiceCurrentAuf) base = base + " " + practiceCurrentAuf;
+      }
+      return base.trim();
+    }
+
+    window.openPracticeByKey = function(key) {
+      let keys = [key];
+      if (key.startsWith("beg-")) keys = BEGINNER_CASES.map(c => "beg-" + c.id);
+      else if (key.startsWith("f2l-")) keys = F2L_CASES.map(c => "f2l-" + c.id);
+      else if (key.startsWith("oll-")) {
+        const list = ollSortByNum ? OLL_CASES.slice().sort((a,b) => a.id - b.id) : OLL_CASES;
+        keys = list.map(c => "oll-" + c.id);
+      } else if (key.startsWith("pll-")) keys = PLL_CASES.map(c => "pll-" + c.id);
+      openPracticeQueue(keys, Math.max(0, keys.indexOf(key)));
+    };
+
+    function openPracticeQueue(keys, startIdx = 0) {
+      practiceQueue = keys; practiceIdx = startIdx; practiceModalOpen = true;
+      document.getElementById("practice-modal").classList.add("open");
+      document.body.style.overflow = "hidden";
+      if (!practiceCube3D) practiceCube3D = new Cube3D(document.getElementById("p-3d-wrap"));
+      renderPracticeItem();
+    }
+
+    function closePracticeModal() {
+      pPlaying = false; practiceCube3D?.cancelAnim();
+      cancelAnimationFrame(pRunRaf); clearTimeout(pHoldTimer); pTimerState = "idle";
+      practiceModalOpen = false;
+      document.getElementById("practice-modal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function updatePracticeStepUI() {
+      const item = getCaseByKey(practiceQueue[practiceIdx]);
+      if (!item) return;
+      const solWrap = document.getElementById("p-solution-wrap");
+      const highlight = pStepIdx < pTokens.length ? pStepIdx : -1;
+      solWrap.innerHTML = renderAlgoBox(item.alg, "Công thức:", highlight) + (item.alt ? renderAlgoBox(item.alt, "Cách 2:") : "");
+      solWrap.classList.toggle("hidden-sol", practiceHideSol);
+
+      const statusEl = document.getElementById("p-step-status");
+      if (pStepIdx === 0) statusEl.textContent = `Thế ban đầu (0 / ${pTokens.length} bước)`;
+      else if (pStepIdx >= pTokens.length) statusEl.innerHTML = `<strong style="color:var(--green)">Đã giải xong (${pTokens.length} / ${pTokens.length})</strong>`;
+      else statusEl.textContent = `Đang ở bước ${pStepIdx} / ${pTokens.length}`;
+
+      document.getElementById("p-3d-play").textContent = pPlaying ? "Tạm dừng" : "Giải 3D";
+    }
+
+    function renderPracticeItem() {
+      pPlaying = false;
+      const key = practiceQueue[practiceIdx];
+      const item = getCaseByKey(key);
+      if (!item) return;
+
+      document.getElementById("p-badges").innerHTML = `
+        <span class="badge">${item.type === "beg" ? "CƠ BẢN" : item.type.toUpperCase() + " " + item.id}</span>
+        <span class="badge" style="background:rgba(168,85,247,0.22);color:#c084fc;">Bài ${practiceIdx + 1} / ${practiceQueue.length}</span>
+        ${item.twoLook ? `<span class="badge badge-2look">2-Look</span>` : ""}
+      `;
+      document.getElementById("p-title").textContent = item.name;
+      document.getElementById("p-tip").textContent = item.tip || "";
+
+      if (practiceAufRandom) practiceCurrentAuf = pickRandomAuf();
+      const setupAlg = getSetupScramble(item);
+      document.getElementById("p-scramble-box").innerHTML = renderAlgoBox(setupAlg, "Scramble:");
+      document.getElementById("p-refresh-auf-btn").style.display = (practiceAufRandom && item.type !== "beg") ? "inline-flex" : "none";
+
+      pInitialCubeState = createCube("Y", "G", "R", "W", "O", "B");
+      applyAlg(pInitialCubeState, setupAlg);
+      if (item.camWhite) practiceCube3D.setCamera(34, -36);
+      else practiceCube3D.setCamera(-26, -36);
+      practiceCube3D.setState(pInitialCubeState);
+
+      let playAlg = item.alg;
+      if (practiceAufRandom && practiceCurrentAuf && item.type !== "beg") {
+        playAlg = invertAlg(practiceCurrentAuf) + " " + item.alg;
+      }
+      pTokens = playAlg.trim().split(/\s+/).filter(Boolean);
+      pStepIdx = 0;
+      updatePracticeStepUI();
+
+      document.getElementById("p-digits").textContent = "0.00";
+      const st = practiceStats[key] || { count: 0, best: null };
+      document.getElementById("p-timer-meta").innerHTML = `Đã tập: <strong>${st.count}</strong> lần • Tốt nhất: <strong>${st.best !== null ? formatTime(st.best) + "s" : "-"}</strong>`;
+
+      const doneBtn = document.getElementById("p-mark-done-btn");
+      const isDone = learnedSet.has(key);
+      doneBtn.textContent = isDone ? "Đã thuộc (Bấm để bỏ)" : "Đã thuộc công thức này";
+      doneBtn.className = isDone ? "fluent-btn" : "fluent-btn success";
+    }
+
+    async function stepForward3D() {
+      if (pStepIdx >= pTokens.length) return;
+      const tok = pTokens[pStepIdx];
+      updatePracticeStepUI();
+      await practiceCube3D.animateMove(tok, 260);
+      pStepIdx++;
+      updatePracticeStepUI();
+    }
+    async function stepBack3D() {
+      if (pStepIdx <= 0) return;
+      pPlaying = false;
+      pStepIdx--;
+      await practiceCube3D.animateMove(invertAlg(pTokens[pStepIdx]), 220);
+      updatePracticeStepUI();
+    }
+    async function togglePlay3D() {
+      if (pPlaying) { pPlaying = false; updatePracticeStepUI(); return; }
+      if (pStepIdx >= pTokens.length) { practiceCube3D.setState(pInitialCubeState); pStepIdx = 0; }
+      pPlaying = true;
+      updatePracticeStepUI();
+      while (pPlaying && pStepIdx < pTokens.length && practiceModalOpen) {
+        await stepForward3D();
+        if (pPlaying && pStepIdx < pTokens.length) await new Promise(r => setTimeout(r, 150));
+      }
+      pPlaying = false;
+      updatePracticeStepUI();
+    }
+
+    document.getElementById("p-3d-reset").addEventListener("click", () => { pPlaying = false; pStepIdx = 0; practiceCube3D.setState(pInitialCubeState); updatePracticeStepUI(); });
+    document.getElementById("p-3d-next").addEventListener("click", () => { pPlaying = false; stepForward3D(); });
+    document.getElementById("p-3d-prev").addEventListener("click", stepBack3D);
+    document.getElementById("p-3d-play").addEventListener("click", togglePlay3D);
+    document.getElementById("p-close-btn").addEventListener("click", closePracticeModal);
+    document.getElementById("practice-modal").addEventListener("click", e => { if (e.target.id === "practice-modal") closePracticeModal(); });
+    document.getElementById("p-prev-btn").addEventListener("click", () => { practiceIdx = (practiceIdx - 1 + practiceQueue.length) % practiceQueue.length; renderPracticeItem(); });
+    document.getElementById("p-next-btn").addEventListener("click", () => { practiceIdx = (practiceIdx + 1) % practiceQueue.length; renderPracticeItem(); });
+    document.getElementById("p-rand-btn").addEventListener("click", () => {
+      if (practiceQueue.length > 1) {
+        let next = practiceIdx;
+        while (next === practiceIdx) next = Math.floor(Math.random() * practiceQueue.length);
+        practiceIdx = next;
+      }
+      renderPracticeItem();
+    });
+    document.getElementById("p-auf-btn").addEventListener("click", () => {
+      practiceAufRandom = !practiceAufRandom;
+      document.getElementById("p-auf-lbl").textContent = practiceAufRandom ? "BẬT" : "TẮT";
+      renderPracticeItem();
+    });
+    document.getElementById("p-refresh-auf-btn").addEventListener("click", () => { practiceCurrentAuf = pickRandomAuf(); renderPracticeItem(); });
+    document.getElementById("p-toggle-sol-btn").addEventListener("click", () => {
+      practiceHideSol = !practiceHideSol;
+      document.getElementById("p-toggle-sol-btn").textContent = practiceHideSol ? "Hiện công thức" : "Che công thức";
+      document.getElementById("p-solution-wrap").classList.toggle("hidden-sol", practiceHideSol);
+    });
+    document.getElementById("p-mark-done-btn").addEventListener("click", () => {
+      const key = practiceQueue[practiceIdx];
+      const wasDone = learnedSet.has(key);
+      toggleLearned(key);
+      if (!wasDone) {
+        showToast("Đã đánh dấu thuộc");
+        if (practiceQueue.length > 1) practiceIdx = (practiceIdx + 1) % practiceQueue.length;
+      }
+      renderPracticeItem();
+    });
+
+    const pTimerBox = document.getElementById("p-timer-box"), pDigits = document.getElementById("p-digits");
+    function pBeginHold() {
+      if (pTimerState === "running") return;
+      pTimerState = "holding"; pTimerBox.classList.add("holding"); pTimerBox.classList.remove("ready");
+      clearTimeout(pHoldTimer);
+      pHoldTimer = setTimeout(() => {
+        if (pTimerState === "holding") { pTimerState = "ready"; pTimerBox.classList.remove("holding"); pTimerBox.classList.add("ready"); pDigits.textContent = "0.00"; }
+      }, 240);
+    }
+    function pReleaseHold() {
+      clearTimeout(pHoldTimer);
+      if (pTimerState === "ready") {
+        pTimerState = "running"; pTimerBox.classList.remove("ready"); pStartTime = performance.now();
+        const tick = () => { if (pTimerState === "running") { pDigits.textContent = formatTime(performance.now() - pStartTime); pRunRaf = requestAnimationFrame(tick); } };
+        pRunRaf = requestAnimationFrame(tick);
+      } else if (pTimerState === "holding") { pTimerState = "idle"; pTimerBox.classList.remove("holding"); }
+    }
+    function pStopTimer() {
+      cancelAnimationFrame(pRunRaf);
+      const ms = Math.round(performance.now() - pStartTime);
+      pTimerState = "idle"; pTimerBox.classList.remove("holding", "ready"); pBlockRelease = performance.now() + 250;
+      pDigits.textContent = formatTime(ms);
+      const key = practiceQueue[practiceIdx];
+      const st = practiceStats[key] || { count: 0, best: null };
+      st.count += 1; if (st.best === null || ms < st.best) st.best = ms;
+      practiceStats[key] = st; savePracticeStats();
+      document.getElementById("p-timer-meta").innerHTML = `Đã tập: <strong>${st.count}</strong> lần • Tốt nhất: <strong>${formatTime(st.best)}s</strong>`;
+    }
+    pTimerBox.addEventListener("pointerdown", e => { e.preventDefault(); if (pTimerState === "running") pStopTimer(); else pBeginHold(); });
+    window.addEventListener("pointerup", () => { if (practiceModalOpen && (pTimerState === "holding" || pTimerState === "ready")) pReleaseHold(); });
+
+    // =========================================================================
+    // 7. RENDER CƠ BẢN 4 PHẦN & CÁC TAB CFOP
+    // =========================================================================
+    const svgCache = {};
+    function getSvg(type, id, alg, item = null) {
+      const key = `${type}-${id}`;
+      if (!svgCache[key]) {
+        if (type === "beg" && item) {
+          if (item.svgMode === "oll") svgCache[key] = renderOllSvg(alg, "Y", item.setup);
+          else if (item.svgMode === "pll") svgCache[key] = renderPllSvg(alg);
+          else svgCache[key] = renderIsoCubeSvg(alg, true, item.setup);
+        } else if (type === "f2l") svgCache[key] = renderIsoCubeSvg(alg, false);
+        else if (type === "oll") svgCache[key] = renderOllSvg(alg);
+        else svgCache[key] = renderPllSvg(alg);
+      }
+      return svgCache[key];
+    }
+
+    let currentBegPart = "all";
+
+    function renderBeginner() {
+      const container = document.getElementById("beginner-content");
+      let html = "";
+
+      if (currentBegPart === "all" || currentBegPart === "notation") {
+        html += `
+          <div class="glass part-card">
+            <div class="part-head">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="part-badge">Hướng dẫn trước khi giải</span>
+                <h2 style="font-size:1.15rem;font-weight:800;">Quy Ước Ký Hiệu & Hướng Xoay Chuẩn</h2>
+              </div>
+            </div>
+            <p style="color:var(--text-muted);font-size:0.92rem;">6 viên Tâm ở chính giữa mỗi mặt là cố định (Trắng đối Vàng, Xanh lá đối Xanh dương, Đỏ đối Cam). Chữ cái thường xoay thuận kim đồng hồ, dấu nháy (<code>'</code>) xoay ngược lại, số <code>2</code> xoay 2 lần.</p>
+            <div class="notation-grid">
+              ${[
+                ["R / R'", "Mặt Phải (Right)", "R: Đẩy lên | R': Kéo xuống"],
+                ["L / L'", "Mặt Trái (Left)", "L: Kéo xuống | L': Đẩy lên"],
+                ["U / U'", "Mặt Trên (Up)", "U: Sang trái | U': Sang phải"],
+                ["D / D'", "Mặt Dưới (Down)", "D: Sang phải | D': Sang trái"],
+                ["F / F'", "Mặt Trước (Front)", "F: Xoay phải | F': Xoay trái"],
+                ["B / B'", "Mặt Sau (Back)", "B: Xoay trái | B': Xoay phải"],
+                ["M / M'", "Lớp Giữa dọc", "M: Giữa xuống | M': Giữa lên"],
+                ["r / u / f", "2 Lớp cùng lúc", "Xoay mặt ngoài + lớp giữa"]
+              ].map(([sym, title, desc]) => `
+                <div class="notation-card">
+                  <span class="n-title">${title}</span>
+                  <span class="n-desc">${desc}</span>
+                  <div class="moves-grid">${renderMovesChips(sym.replace(" / ", " "))}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (currentBegPart !== "notation") {
+        const list = currentBegPart === "all" ? BEGINNER_CASES : BEGINNER_CASES.filter(c => c.part === currentBegPart);
+        let lastPart = "";
+        html += `<div class="cases-grid">`;
+        for (const c of list) {
+          if (c.pName !== lastPart) {
+            lastPart = c.pName;
+            html += `<div class="group-divider"><span>${c.pName}</span></div>`;
+          }
+          const key = "beg-" + c.id;
+          const isDone = learnedSet.has(key);
+          const isQueued = selectedQueueKeys.has(key);
+          html += `
+            <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}">
+              <div class="case-top">
+                <div class="case-svg-wrap">${getSvg("beg", c.id, c.alg, c)}</div>
+                <div class="case-meta">
+                  <div class="case-badges">
+                    <span class="badge">${c.part.toUpperCase()}</span>
+                    <button class="learn-toggle ${isDone ? "done" : ""}" onclick="toggleLearned('${key}')">
+                      ${isDone ? "Đã thuộc" : "Đã thuộc?"}
+                    </button>
+                  </div>
+                  <div class="case-title">${c.name}</div>
+                  <div class="case-tip">${c.tip}</div>
+                </div>
+              </div>
+              ${renderAlgoBox(c.alg)}
+              <div class="case-actions-row">
+                <label class="select-check">
+                  <input type="checkbox" ${isQueued ? "checked" : ""} onchange="toggleQueueSelect('${key}')" />
+                  Chọn nhiều
+                </label>
+                <button class="fluent-btn primary" onclick="openPracticeByKey('${key}')">Học & Giải 3D</button>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    document.getElementById("beg-part-filters").addEventListener("click", e => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      document.querySelectorAll("#beg-part-filters .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentBegPart = btn.dataset.part;
+      renderBeginner();
+    });
+
+    let currentFilters = { f2l: "all", oll: "all", pll: "all" };
+    let ollSortByNum = false;
+
+    function renderCaseGrid(type, rawData, gridId, searchId) {
+      const grid = document.getElementById(gridId);
+      const q = (document.getElementById(searchId).value || "").trim().toLowerCase();
+      const filter = currentFilters[type];
+      let data = rawData.slice();
+      if (type === "oll" && ollSortByNum) data.sort((a, b) => a.id - b.id);
+
+      const filtered = data.filter(c => {
+        const key = `${type}-${c.id}`;
+        if (filter === "2look" && !c.twoLook) return false;
+        else if (filter === "unlearned" && learnedSet.has(key)) return false;
+        else if (filter !== "all" && filter !== "2look" && filter !== "unlearned" && c.group !== filter) return false;
+        if (q && !`${c.id} ${c.name} ${c.alg} ${c.tip} ${c.gName}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="glass panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Không tìm thấy trường hợp nào phù hợp.</div>`;
+        return;
+      }
+
+      let html = "", lastGroup = "";
+      const showGroupHeaders = !(type === "oll" && ollSortByNum);
+      for (const c of filtered) {
+        if (showGroupHeaders && c.gName !== lastGroup) {
+          lastGroup = c.gName;
+          html += `<div class="group-divider"><span>${c.gName}</span></div>`;
+        }
+        const key = `${type}-${c.id}`;
+        const isDone = learnedSet.has(key);
+        const isQueued = selectedQueueKeys.has(key);
+        html += `
+          <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}">
+            <div class="case-top">
+              <div class="case-svg-wrap">${getSvg(type, c.id, c.alg)}</div>
+              <div class="case-meta">
+                <div class="case-badges">
+                  <span class="badge">${type.toUpperCase()} ${c.id}</span>
+                  ${c.twoLook ? `<span class="badge badge-2look">2-Look</span>` : ""}
+                  <button class="learn-toggle ${isDone ? "done" : ""}" onclick="toggleLearned('${key}')">
+                    ${isDone ? "Đã thuộc" : "Đã thuộc?"}
+                  </button>
+                </div>
+                <div class="case-title">${c.name}</div>
+                <div class="case-tip">${c.tip}</div>
+              </div>
+            </div>
+            ${renderAlgoBox(c.alg)}
+            ${c.alt ? renderAlgoBox(c.alt, "Cách 2:") : ""}
+            <div class="case-actions-row">
+              <label class="select-check">
+                <input type="checkbox" ${isQueued ? "checked" : ""} onchange="toggleQueueSelect('${key}')" />
+                Chọn nhiều
+              </label>
+              <button class="fluent-btn primary" onclick="openPracticeByKey('${key}')">Học & Giải 3D</button>
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderAllCaseGrids() {
+      renderCaseGrid("f2l", F2L_CASES, "f2l-grid", "f2l-search");
+      renderCaseGrid("oll", OLL_CASES, "oll-grid", "oll-search");
+      renderCaseGrid("pll", PLL_CASES, "pll-grid", "pll-search");
+    }
+
+    ["f2l", "oll", "pll"].forEach(type => {
+      document.getElementById(`${type}-search`).addEventListener("input", renderAllCaseGrids);
+      document.getElementById(`${type}-filters`).addEventListener("click", e => {
+        const btn = e.target.closest(".pill-btn");
+        if (!btn) return;
+        document.querySelectorAll(`#${type}-filters .pill-btn`).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilters[type] = btn.dataset.filter;
+        renderAllCaseGrids();
+      });
+    });
+
+    document.getElementById("oll-sort-btn").addEventListener("click", () => {
+      ollSortByNum = !ollSortByNum;
+      document.getElementById("oll-sort-lbl").textContent = ollSortByNum ? "Số 1 đến 57" : "Theo nhóm";
+      renderAllCaseGrids();
+    });
+
+    // =========================================================================
+    // 8. ĐỒNG HỒ BẤM GIÂY + RUBIK 3D SCRAMBLE PREVIEW
+    // =========================================================================
+    let solves = JSON.parse(localStorage.getItem("cm_solves") || "[]");
+    let currentScramble = "", showScrambleDirs = true, useInspection = false, timer3DCube = null;
+    let timerState = "idle", holdTimer = null, runRaf = null, inspectInterval = null, startTime = 0, inspectStart = 0, pendingPenalty = "", blockReleaseUntil = 0;
+
+    function generateScramble(len = 20) {
+      const faces = ["U", "D", "R", "L", "F", "B"], axis = { U:0, D:0, R:1, L:1, F:2, B:2 }, mods = ["", "'", "2"];
+      const out = [];
+      let prev = -1, prev2 = -1;
+      for (let i = 0; i < len; i++) {
+        let f;
+        while (true) {
+          f = Math.floor(Math.random() * 6);
+          if (f === prev) continue;
+          if (axis[faces[f]] === axis[faces[prev]] && f === prev2) continue;
+          break;
+        }
+        prev2 = prev; prev = f;
+        out.push(faces[f] + mods[Math.floor(Math.random() * 3)]);
+      }
+      return out.join(" ");
+    }
+
+    function setNewScramble() {
+      currentScramble = generateScramble(20);
+      document.getElementById("scramble-text").textContent = currentScramble;
+      document.getElementById("scramble-dirs-wrap").innerHTML = renderMovesChips(currentScramble);
+      const scState = createCube("W", "G", "R", "Y", "O", "B");
+      applyAlg(scState, currentScramble);
+      if (!timer3DCube) timer3DCube = new Cube3D(document.getElementById("timer-3d-wrap"), { state: scState });
+      else timer3DCube.setState(scState);
+    }
+
+    function formatTime(ms) {
+      if (ms === Infinity) return "DNF";
+      const totalSec = ms / 1000;
+      if (totalSec < 60) return totalSec.toFixed(2);
+      const mins = Math.floor(totalSec / 60), secs = (totalSec % 60).toFixed(2).padStart(5, "0");
+      return `${mins}:${secs}`;
+    }
+    function getEffectiveMs(s) { return s.penalty === "DNF" ? Infinity : s.ms + (s.penalty === "+2" ? 2000 : 0); }
+    function formatSolveDisplay(s) { return s.penalty === "DNF" ? "DNF" : formatTime(getEffectiveMs(s)) + (s.penalty === "+2" ? "+" : ""); }
+    function calcAoN(arr, n) {
+      if (arr.length < n) return "-";
+      const slice = arr.slice(0, n).map(getEffectiveMs);
+      if (slice.filter(x => x === Infinity).length >= 2) return "DNF";
+      const sorted = slice.slice().sort((a, b) => a - b).slice(1, -1);
+      return formatTime(sorted.reduce((a, b) => a + b, 0) / sorted.length);
+    }
+
+    function updateTimerUI() {
+      localStorage.setItem("cm_solves", JSON.stringify(solves));
+      document.getElementById("solve-count").textContent = solves.length;
+      const valid = solves.map(getEffectiveMs).filter(x => x !== Infinity);
+      document.getElementById("stat-best").textContent = valid.length ? formatTime(Math.min(...valid)) : "-";
+      document.getElementById("stat-mean").textContent = valid.length ? formatTime(valid.reduce((a,b) => a+b, 0) / valid.length) : "-";
+      document.getElementById("stat-ao5").textContent = calcAoN(solves, 5);
+      document.getElementById("stat-ao12").textContent = calcAoN(solves, 12);
+
+      document.getElementById("solve-list").innerHTML = solves.map((s, idx) => `
+        <div class="solve-item">
+          <span class="solve-idx">#${solves.length - idx}</span>
+          <span class="solve-time" title="${s.scramble}">${formatSolveDisplay(s)}</span>
+          <div class="solve-btns">
+            <button class="mini-btn ${s.penalty === "+2" ? "active-warn" : ""}" onclick="togglePenalty(${idx}, '+2')">+2</button>
+            <button class="mini-btn ${s.penalty === "DNF" ? "active-danger" : ""}" onclick="togglePenalty(${idx}, 'DNF')">DNF</button>
+            <button class="mini-btn" onclick="deleteSolve(${idx})">X</button>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("timer-quick-actions").style.display = solves.length && timerState === "idle" ? "flex" : "none";
+    }
+
+    window.togglePenalty = (idx, pen) => { if (solves[idx]) { solves[idx].penalty = solves[idx].penalty === pen ? "" : pen; updateTimerUI(); } };
+    window.deleteSolve = idx => { solves.splice(idx, 1); updateTimerUI(); };
+
+    const stageEl = document.getElementById("timer-stage"), digitsEl = document.getElementById("timer-digits"), hintEl = document.getElementById("timer-hint");
+    function setStageClass(cls) { stageEl.classList.remove("state-holding", "state-ready", "state-inspect"); if (cls) stageEl.classList.add(cls); }
+
+    function startInspection() {
+      timerState = "inspecting"; pendingPenalty = ""; inspectStart = performance.now();
+      setStageClass("state-inspect");
+      hintEl.textContent = "Đang kiểm tra 15s (Nhấn giữ SPACE để sẵn sàng)";
+      document.getElementById("timer-quick-actions").style.display = "none";
+      clearInterval(inspectInterval);
+      inspectInterval = setInterval(() => {
+        const elapsed = (performance.now() - inspectStart) / 1000, rem = 15 - elapsed;
+        if (rem > 0) digitsEl.textContent = Math.ceil(rem);
+        else if (elapsed <= 17) { digitsEl.textContent = "+2"; pendingPenalty = "+2"; }
+        else { digitsEl.textContent = "DNF"; pendingPenalty = "DNF"; }
+      }, 80);
+    }
+
+    function beginHold() {
+      if (timerState === "running") return;
+      const wasInspect = timerState === "inspecting";
+      timerState = "holding"; setStageClass("state-holding");
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        if (timerState === "holding") {
+          timerState = "ready"; setStageClass("state-ready");
+          if (!wasInspect) digitsEl.textContent = "0.00";
+          hintEl.textContent = "Thả ra để BẮT ĐẦU";
+        }
+      }, 260);
+    }
+
+    function releaseHold() {
+      clearTimeout(holdTimer);
+      if (timerState === "ready") {
+        clearInterval(inspectInterval);
+        timerState = "running"; setStageClass("");
+        startTime = performance.now();
+        hintEl.textContent = "Bấm phím bất kỳ hoặc chạm vào màn hình để DỪNG";
+        document.getElementById("timer-quick-actions").style.display = "none";
+        const tick = () => { if (timerState === "running") { digitsEl.textContent = formatTime(performance.now() - startTime); runRaf = requestAnimationFrame(tick); } };
+        runRaf = requestAnimationFrame(tick);
+      } else if (timerState === "holding") {
+        if (useInspection && inspectInterval) { timerState = "inspecting"; setStageClass("state-inspect"); }
+        else { timerState = "idle"; setStageClass(""); }
+      }
+    }
+
+    function stopTimer() {
+      cancelAnimationFrame(runRaf);
+      const elapsed = performance.now() - startTime;
+      timerState = "idle"; setStageClass(""); blockReleaseUntil = performance.now() + 250;
+      const s = { ms: Math.round(elapsed), penalty: pendingPenalty, scramble: currentScramble, ts: Date.now() };
+      pendingPenalty = ""; solves.unshift(s);
+      digitsEl.textContent = formatSolveDisplay(s);
+      hintEl.innerHTML = `Nhấn giữ <strong>SPACE</strong> (hoặc chạm giữ) để tiếp tục`;
+      setNewScramble(); updateTimerUI();
+    }
+
+    function isTimerTabActive() { return document.getElementById("tab-timer").classList.contains("active"); }
+
+    window.addEventListener("keydown", e => {
+      if (!loginOverlay.classList.contains("hidden")) return;
+      if (changelogOpen) { if (e.key === "Escape") closeChangelog(); return; }
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (practiceModalOpen) {
+        if (e.key === "Escape") { closePracticeModal(); return; }
+        if (pTimerState === "running") { e.preventDefault(); pStopTimer(); return; }
+        if (e.code === "Space") { e.preventDefault(); if (!e.repeat && performance.now() >= pBlockRelease && pTimerState === "idle") pBeginHold(); }
+        return;
+      }
+      if (!isTimerTabActive()) return;
+      if (timerState === "running") { e.preventDefault(); stopTimer(); return; }
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (e.repeat || performance.now() < blockReleaseUntil) return;
+        if (timerState === "idle" && useInspection) startInspection();
+        else if (timerState === "idle" || timerState === "inspecting") beginHold();
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      if (!loginOverlay.classList.contains("hidden") || changelogOpen) return;
+      if (practiceModalOpen) {
+        if (e.code === "Space" && (pTimerState === "holding" || pTimerState === "ready")) { e.preventDefault(); pReleaseHold(); }
+        return;
+      }
+      if (!isTimerTabActive()) return;
+      if (e.code === "Space" && (timerState === "holding" || timerState === "ready")) { e.preventDefault(); releaseHold(); }
+    });
+
+    stageEl.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      e.preventDefault();
+      if (timerState === "running") { stopTimer(); return; }
+      if (timerState === "idle" && useInspection) startInspection();
+      else if (timerState === "idle" || timerState === "inspecting") beginHold();
+    });
+    window.addEventListener("pointerup", () => { if (!practiceModalOpen && (timerState === "holding" || timerState === "ready")) releaseHold(); });
+
+    document.getElementById("new-scramble-btn").addEventListener("click", setNewScramble);
+    document.getElementById("toggle-scramble-dirs-btn").addEventListener("click", () => {
+      showScrambleDirs = !showScrambleDirs;
+      document.getElementById("scramble-dirs-lbl").textContent = showScrambleDirs ? "BẬT" : "TẮT";
+      document.getElementById("scramble-dirs-wrap").style.display = showScrambleDirs ? "flex" : "none";
+    });
+    document.getElementById("inspection-btn").addEventListener("click", () => {
+      useInspection = !useInspection;
+      document.getElementById("inspection-lbl").textContent = useInspection ? "BẬT" : "TẮT";
+    });
+    document.getElementById("clear-solves-btn").addEventListener("click", () => {
+      if (solves.length && confirm("Xóa toàn bộ lịch sử bấm giây?")) { solves = []; digitsEl.textContent = "0.00"; updateTimerUI(); }
+    });
+    document.getElementById("last-plus2-btn").addEventListener("click", () => { togglePenalty(0, "+2"); if (solves[0]) digitsEl.textContent = formatSolveDisplay(solves[0]); });
+    document.getElementById("last-dnf-btn").addEventListener("click", () => { togglePenalty(0, "DNF"); if (solves[0]) digitsEl.textContent = formatSolveDisplay(solves[0]); });
+    document.getElementById("last-del-btn").addEventListener("click", () => { deleteSolve(0); digitsEl.textContent = solves[0] ? formatSolveDisplay(solves[0]) : "0.00"; });
+
+    // =========================================================================
+    // 9. ĐIỀU HƯỚNG TAB, THEME & KHỞI TẠO
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("cm_theme", document.body.classList.contains("light") ? "light" : "dark");
+    });
+    if (localStorage.getItem("cm_theme") === "light") document.body.classList.add("light");
+
+    let showDirs = true;
+    document.getElementById("toggle-dirs-btn").addEventListener("click", () => {
+      showDirs = !showDirs;
+      document.body.classList.toggle("hide-dirs", !showDirs);
+      document.getElementById("dirs-status").textContent = showDirs ? "BẬT" : "TẮT";
+    });
+
+    // Khởi tạo ứng dụng & tự động hiện Changelog lấy từ app.js mỗi lần mở web
+    renderChangelog();
+    updateProfileUI(true);
+    renderBeginner();
+    renderAllCaseGrids();
+    updateProgressCounts();
+    setNewScramble();
+    updateTimerUI();
+  </script>
+</body>
+</html>
