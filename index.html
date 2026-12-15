@@ -7,12 +7,12 @@
   <style>
     :root {
       --bg-base: #060a14;
-      --glass-bg: linear-gradient(145deg, rgba(24, 37, 66, 0.86), rgba(14, 22, 40, 0.84));
-      --glass-bg-strong: rgba(13, 20, 38, 0.92);
-      --glass-hover: rgba(34, 52, 88, 0.88);
+      --glass-bg: linear-gradient(145deg, rgba(24, 37, 66, 0.88), rgba(14, 22, 40, 0.86));
+      --glass-bg-strong: rgba(13, 20, 38, 0.94);
+      --glass-hover: rgba(34, 52, 88, 0.9);
       --glass-border: rgba(255, 255, 255, 0.13);
       --glass-highlight: rgba(255, 255, 255, 0.14);
-      --chip-bg: rgba(9, 14, 28, 0.72);
+      --chip-bg: rgba(9, 14, 28, 0.74);
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #38bdf8;
@@ -22,78 +22,62 @@
       --red: #ef4444;
       --yellow: #eab308;
       --purple: #a855f7;
-      --shadow-glass: 0 8px 22px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
+      --shadow-glass: 0 8px 20px -6px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--glass-highlight);
       --ease-fluent: cubic-bezier(0.22, 1, 0.36, 1);
       --cubie: 44px;
     }
-
     body.light {
       --bg-base: #e7eff8;
-      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(244, 248, 255, 0.88));
-      --glass-bg-strong: rgba(255, 255, 255, 0.95);
-      --glass-hover: rgba(255, 255, 255, 0.98);
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(244, 248, 255, 0.9));
+      --glass-bg-strong: rgba(255, 255, 255, 0.96);
+      --glass-hover: rgba(255, 255, 255, 0.99);
       --glass-border: rgba(15, 23, 42, 0.12);
       --glass-highlight: rgba(255, 255, 255, 0.96);
-      --chip-bg: rgba(241, 245, 249, 0.92);
+      --chip-bg: rgba(241, 245, 249, 0.94);
       --text: #0f172a;
       --text-muted: #475569;
       --primary: #0284c7;
       --primary-strong: #0284c7;
       --accent: #d97706;
-      --shadow-glass: 0 6px 18px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 var(--glass-highlight);
+      --shadow-glass: 0 6px 16px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 var(--glass-highlight);
     }
-
     @media (max-width: 600px) { :root { --cubie: 36px; } }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-
     body {
       font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-base);
+      background-color: var(--bg-base); color: var(--text); line-height: 1.55;
+      min-height: 100vh; overflow-x: hidden; position: relative;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
       background-image:
         radial-gradient(circle at 12% 10%, rgba(2, 132, 199, 0.28), transparent 45%),
         radial-gradient(circle at 88% 85%, rgba(124, 58, 237, 0.24), transparent 45%),
         radial-gradient(circle at 52% 45%, rgba(16, 185, 129, 0.12), transparent 50%);
-      background-attachment: fixed;
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-      overflow-x: hidden;
     }
-
-    body.light {
+    body.light::before {
       background-image:
         radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 48%),
         radial-gradient(circle at 88% 85%, rgba(168, 85, 247, 0.16), transparent 48%);
     }
-
-    .ico {
-      width: 15px; height: 15px;
-      stroke: currentColor; stroke-width: 2;
-      stroke-linecap: round; stroke-linejoin: round;
-      fill: none; flex-shrink: 0;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+    .ico { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0; }
+    .glass { background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass); }
 
-    .glass {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-glass);
-    }
-
-    /* ==================== LOGIN SCREEN & PROFILE FILTER ==================== */
+    /* LOGIN */
     .login-overlay {
-      position: fixed; inset: 0; z-index: 500;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-      overflow-y: auto;
-      background: rgba(5, 8, 18, 0.82);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      transition: opacity 0.22s ease, visibility 0.22s;
+      position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto; background: rgba(5, 8, 18, 0.86);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: opacity 0.2s ease, visibility 0.2s;
     }
     .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .login-card {
-      width: 100%; max-width: 500px; max-height: 94vh; overflow-y: auto;
-      border-radius: 24px; padding: clamp(20px, 3.5vw, 30px);
-      background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      width: 100%; max-width: 500px; max-height: 94vh; overflow-y: auto; border-radius: 24px;
+      padding: clamp(20px, 3.5vw, 30px); background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
       box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
     }
     .login-hero { text-align: center; margin-bottom: 18px; }
@@ -105,97 +89,43 @@
     }
     .login-hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
     .login-hero p { font-size: 0.87rem; color: var(--text-muted); margin-top: 4px; }
-
     .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: var(--text-muted);
-    }
+    .form-group label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
     .form-hint { font-size: 0.72rem; font-weight: 600; color: var(--primary); }
-    .fluent-input {
-      width: 100%; padding: 10px 13px; border-radius: 12px;
-      border: 1px solid var(--glass-border); background: var(--chip-bg);
-      color: var(--text); font-size: 0.93rem; font-family: inherit;
-      transition: border-color 0.15s;
-    }
+    .fluent-input { width: 100%; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text); font-size: 0.93rem; font-family: inherit; transition: border-color 0.15s; }
     .fluent-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.24); }
-    .login-err {
-      color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
-      margin-bottom: 10px; display: none;
-    }
-
+    .login-err { color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
     .saved-profiles-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--glass-border); }
     .saved-profiles-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
     .profiles-list { margin-top: 8px; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .profile-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 11px; border-radius: 11px;
-      background: var(--chip-bg); border: 1px solid var(--glass-border);
-    }
+    .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 11px; background: var(--chip-bg); border: 1px solid var(--glass-border); }
     .profile-row:hover { border-color: var(--primary); }
     .profile-row.active-prof { border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
     .profile-info { flex: 1; min-width: 0; cursor: pointer; }
     .profile-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .profile-sub { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* ==================== HEADER ==================== */
-    header {
-      position: sticky; top: 0; z-index: 100;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--glass-border);
-    }
-    .nav-wrap {
-      max-width: 1380px; margin: 0 auto; padding: 10px clamp(12px, 2.5vw, 24px);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    /* HEADER */
+    header { position: sticky; top: 0; z-index: 100; background: var(--glass-bg-strong); border-bottom: 1px solid var(--glass-border); transform: translateZ(0); }
+    .nav-wrap { max-width: 1380px; margin: 0 auto; padding: 10px clamp(12px, 2.5vw, 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
-    .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5px; padding: 4px;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--glass-border);
-    }
+    .brand-logo { width: 34px; height: 34px; border-radius: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5px; padding: 4px; background: rgba(15, 23, 42, 0.92); border: 1px solid var(--glass-border); }
     .brand-logo span:nth-child(1) { background: #ffffff; border-radius: 2px; }
     .brand-logo span:nth-child(2) { background: #22c55e; border-radius: 2px; }
     .brand-logo span:nth-child(3) { background: #ef4444; border-radius: 2px; }
     .brand-logo span:nth-child(4) { background: #facc15; border-radius: 2px; }
-
     .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      border: 1px solid transparent; background: transparent; color: var(--text-muted);
-      padding: 8px 13px; border-radius: 11px; font-weight: 600; font-size: 0.87rem;
-      cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
+    .tab-btn { border: 1px solid transparent; background: transparent; color: var(--text-muted); padding: 8px 13px; border-radius: 11px; font-weight: 600; font-size: 0.87rem; cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s; display: inline-flex; align-items: center; gap: 6px; }
     .tab-btn:hover { background: var(--glass-hover); color: var(--text); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
-      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
-    }
-
+    .tab-btn.active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3); }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .user-pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
-      background: var(--chip-bg); border: 1px solid var(--glass-border); color: var(--text);
-      font-size: 0.78rem; font-weight: 600; cursor: pointer; max-width: 240px;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
+    .user-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--glass-border); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .user-pill:hover { border-color: var(--primary); }
-
-    .fluent-btn {
-      border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.75); color: var(--text);
-      padding: 7px 13px; border-radius: 10px; cursor: pointer; font-size: 0.83rem; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.14s var(--ease-fluent), background 0.15s, border-color 0.15s;
-      white-space: nowrap;
-    }
-    body.light .fluent-btn { background: rgba(255, 255, 255, 0.85); }
+    .fluent-btn { border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.78); color: var(--text); padding: 7px 13px; border-radius: 10px; cursor: pointer; font-size: 0.83rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.14s var(--ease-fluent), background 0.15s, border-color 0.15s; white-space: nowrap; }
+    body.light .fluent-btn { background: rgba(255, 255, 255, 0.88); }
     .fluent-btn:active { transform: scale(0.96); }
-    @media (hover: hover) {
-      .fluent-btn:hover { background: var(--glass-hover); border-color: rgba(56, 189, 248, 0.48); }
-    }
+    @media (hover: hover) { .fluent-btn:hover { background: var(--glass-hover); border-color: rgba(56, 189, 248, 0.48); } }
     .fluent-btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
     .fluent-btn.success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
     .fluent-btn.danger-soft { color: #f87171; border-color: rgba(239, 68, 68, 0.32); }
@@ -203,26 +133,17 @@
 
     main { max-width: 1380px; margin: 0 auto; padding: clamp(14px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 84px; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: panelEnter 0.2s var(--ease-fluent); }
-    @keyframes panelEnter { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    .tab-panel.active { display: block; animation: panelEnter 0.18s var(--ease-fluent); }
+    @keyframes panelEnter { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
-    /* ==================== 3D RUBIK'S CUBE ENGINE (SIÊU NHẸ) ==================== */
+    /* 3D RUBIK ENGINE */
     .cube3d-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .cube3d-stage {
-      width: calc(var(--cubie) * 4.5); height: calc(var(--cubie) * 4.5); perspective: 760px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-      transform: translateZ(0);
-    }
+    .cube3d-stage { width: calc(var(--cubie) * 4.5); height: calc(var(--cubie) * 4.5); perspective: 760px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transform: translateZ(0); }
     .cube3d-stage:active { cursor: grabbing; }
     .cube3d-world { width: 0; height: 0; position: relative; transform-style: preserve-3d; will-change: transform; }
     .cube3d-pivot { position: absolute; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
-    .cubie {
-      position: absolute; width: var(--cubie); height: var(--cubie);
-      margin-left: calc(var(--cubie) * -0.5); margin-top: calc(var(--cubie) * -0.5);
-      transform-style: preserve-3d;
-    }
-    .c-face { position: absolute; inset: 0; background: #0b0f19; border-radius: 5px; padding: 2.5px; backface-visibility: hidden; display: flex; }
+    .cubie { position: absolute; width: var(--cubie); height: var(--cubie); margin-left: calc(var(--cubie) * -0.5); margin-top: calc(var(--cubie) * -0.5); transform-style: preserve-3d; }
+    .c-face { position: absolute; inset: 0; background: #0b0f19; border-radius: 5px; padding: 2.5px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; }
     .c-sticker { width: 100%; height: 100%; border-radius: 4px; border: 1px solid rgba(0,0,0,0.18); }
     .c-face-U { transform: rotateX(90deg)  translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-D { transform: rotateX(-90deg) translateZ(calc(var(--cubie) * 0.5)); }
@@ -230,45 +151,26 @@
     .c-face-B { transform: rotateY(180deg) translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-R { transform: rotateY(90deg)  translateZ(calc(var(--cubie) * 0.5)); }
     .c-face-L { transform: rotateY(-90deg) translateZ(calc(var(--cubie) * 0.5)); }
-
     .cube-cam-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .cam-btn {
-      border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text-muted);
-      padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
+    .cam-btn { border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text-muted); padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
     .cam-btn:hover { color: var(--text); border-color: var(--primary); }
     .cam-dot { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.35); display: inline-block; }
 
-    /* ==================== MOVE DIRECTION CHIPS ==================== */
+    /* MOVE CHIPS */
     .algo-box { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 13px; padding: 10px 12px; margin-top: 10px; }
     .algo-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .algo-raw { font-family: 'JetBrains Mono', 'Cascadia Code', monospace; font-weight: 700; font-size: 0.94rem; color: var(--primary); letter-spacing: 0.02em; word-break: break-word; }
-    .copy-btn {
-      border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.75); color: var(--text-muted);
-      font-size: 0.74rem; padding: 3px 9px; border-radius: 7px; cursor: pointer; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
-    }
+    .copy-btn { border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.78); color: var(--text-muted); font-size: 0.74rem; padding: 3px 9px; border-radius: 7px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     body.light .copy-btn { background: #fff; }
     .copy-btn:hover { color: var(--text); border-color: var(--primary); }
-
     .moves-grid { display: flex; flex-wrap: wrap; gap: 5px; }
-    .move-chip {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-width: 56px; padding: 5px 6px; border-radius: 9px;
-      background: rgba(20, 31, 56, 0.85); border: 1px solid var(--glass-border);
-      text-align: center;
-    }
+    .move-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; padding: 5px 6px; border-radius: 9px; background: rgba(20, 31, 56, 0.85); border: 1px solid var(--glass-border); text-align: center; }
     body.light .move-chip { background: #ffffff; }
-    .move-chip.active-step {
-      border-color: var(--accent) !important; background: rgba(245, 158, 11, 0.24) !important;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); transform: translateY(-2px) scale(1.05);
-    }
+    .move-chip.active-step { border-color: var(--accent) !important; background: rgba(245, 158, 11, 0.24) !important; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); transform: translateY(-2px) scale(1.05); }
     .move-chip.done-step { opacity: 0.48; }
     .move-chip .m-sym { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.94rem; line-height: 1.15; }
     .move-chip .m-arrow { font-size: 0.85rem; line-height: 1.1; margin: 1px 0; }
     .move-chip .m-dir { font-size: 0.67rem; font-weight: 600; color: var(--text-muted); line-height: 1.15; white-space: nowrap; }
-
     .face-R { border-top: 3px solid #ef4444; } .face-R .m-sym { color: #f87171; }
     .face-L { border-top: 3px solid #f97316; } .face-L .m-sym { color: #fb923c; }
     .face-U { border-top: 3px solid #eab308; } .face-U .m-sym { color: #facc15; }
@@ -278,127 +180,83 @@
     .face-M, .face-E, .face-S { border-top: 3px solid #a855f7; }
     .face-M .m-sym, .face-E .m-sym, .face-S .m-sym { color: #c084fc; }
     .face-rot { border-top: 3px solid #06b6d4; } .face-rot .m-sym { color: #22d3ee; }
-
-    body.light .face-R .m-sym { color: #dc2626; }
-    body.light .face-L .m-sym { color: #ea580c; }
-    body.light .face-U .m-sym { color: #ca8a04; }
-    body.light .face-F .m-sym { color: #16a34a; }
-    body.light .face-B .m-sym { color: #2563eb; }
-    body.light .face-M .m-sym, body.light .face-E .m-sym, body.light .face-S .m-sym { color: #9333ea; }
+    body.light .face-R .m-sym { color: #dc2626; } body.light .face-L .m-sym { color: #ea580c; }
+    body.light .face-U .m-sym { color: #ca8a04; } body.light .face-F .m-sym { color: #16a34a; }
+    body.light .face-B .m-sym { color: #2563eb; } body.light .face-M .m-sym, body.light .face-E .m-sym, body.light .face-S .m-sym { color: #9333ea; }
     body.light .face-rot .m-sym { color: #0891b2; }
     .hide-dirs .moves-grid { display: none; }
 
-    /* ==================== TIMER ==================== */
+    /* TIMER */
     .panel-card { border-radius: 20px; padding: clamp(14px, 2vw, 20px); }
     .timer-layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
     @media (max-width: 960px) { .timer-layout { grid-template-columns: 1fr; } .timer-stage { order: -1; } }
     .scramble-card { margin-bottom: 18px; text-align: center; }
     .scramble-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .scramble-text { font-family: 'JetBrains Mono', monospace; font-size: clamp(1.05rem, 2.2vw, 1.45rem); font-weight: 700; letter-spacing: 0.04em; margin-bottom: 10px; }
-
-    .timer-stage {
-      min-height: clamp(270px, 44vh, 390px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; text-align: center;
-      transition: border-color 0.14s, background 0.14s;
-    }
+    .timer-stage { min-height: clamp(270px, 44vh, 390px); display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; text-align: center; transition: border-color 0.14s, background 0.14s; }
     .timer-stage.state-holding { border-color: rgba(239, 68, 68, 0.85); background: rgba(239, 68, 68, 0.1); }
     .timer-stage.state-ready { border-color: rgba(34, 197, 94, 0.85); background: rgba(34, 197, 94, 0.12); }
     .timer-stage.state-inspect { border-color: rgba(234, 179, 8, 0.85); }
-
     .timer-digits { font-family: 'JetBrains Mono', monospace; font-size: clamp(3.6rem, 11vw, 7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-    .state-holding .timer-digits { color: var(--red); }
-    .state-ready .timer-digits { color: var(--green); }
-    .state-inspect .timer-digits { color: var(--yellow); }
+    .state-holding .timer-digits { color: var(--red); } .state-ready .timer-digits { color: var(--green); } .state-inspect .timer-digits { color: var(--yellow); }
     .timer-hint { margin-top: 16px; color: var(--text-muted); font-size: 0.9rem; max-width: 460px; }
     .timer-quick-actions { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-box { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px; text-align: center; }
     .stat-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
     .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
-
     .solve-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
     .solve-item { display: flex; align-items: center; justify-content: space-between; background: var(--chip-bg); border: 1px solid var(--glass-border); padding: 7px 10px; border-radius: 10px; font-size: 0.88rem; }
     .solve-idx { color: var(--text-muted); font-size: 0.78rem; width: 30px; }
     .solve-time { font-family: 'JetBrains Mono', monospace; font-weight: 700; flex: 1; }
     .solve-btns { display: flex; gap: 4px; }
-    .mini-btn { border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.75); color: var(--text-muted); font-size: 0.7rem; padding: 3px 7px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .mini-btn { border: 1px solid var(--glass-border); background: rgba(25, 38, 66, 0.78); color: var(--text-muted); font-size: 0.7rem; padding: 3px 7px; border-radius: 6px; cursor: pointer; font-weight: 700; }
     body.light .mini-btn { background: #fff; }
     .mini-btn:hover { color: var(--text); border-color: var(--primary); }
     .mini-btn.active-warn { background: rgba(245, 158, 11, 0.22); color: var(--accent); border-color: var(--accent); }
     .mini-btn.active-danger { background: rgba(239, 68, 68, 0.22); color: var(--red); border-color: var(--red); }
-
     .net-wrap { margin-top: 16px; display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 14px; }
 
-    /* ==================== LEARNING SECTIONS (TỐI ƯU SCROLL 60FPS) ==================== */
-    .section-hero {
-      border-radius: 20px; padding: clamp(16px, 2.5vw, 24px); margin-bottom: 18px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(168, 85, 247, 0.16));
-    }
+    /* LEARNING SECTIONS */
+    .section-hero { border-radius: 20px; padding: clamp(16px, 2.5vw, 24px); margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(168, 85, 247, 0.16)); }
     .section-hero h1 { font-size: clamp(1.22rem, 2.5vw, 1.58rem); font-weight: 800; margin-bottom: 4px; }
     .section-hero p { color: var(--text-muted); font-size: 0.92rem; max-width: 780px; }
-
     .progress-pill { background: var(--chip-bg); border: 1px solid var(--glass-border); padding: 10px 16px; border-radius: 14px; text-align: right; min-width: 165px; }
     .progress-pill .p-num { font-size: 1.35rem; font-weight: 800; color: var(--green); }
     .progress-pill .p-lbl { font-size: 0.78rem; color: var(--text-muted); }
-
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .search-input {
-      background: rgba(20, 31, 56, 0.85);
-      border: 1px solid var(--glass-border); color: var(--text);
-      padding: 9px 14px; border-radius: 12px; font-size: 0.9rem;
-      min-width: 220px; flex: 1; max-width: 340px;
-    }
+    .search-input { background: rgba(20, 31, 56, 0.85); border: 1px solid var(--glass-border); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 0.9rem; min-width: 220px; flex: 1; max-width: 340px; }
     body.light .search-input { background: #fff; }
     .search-input:focus { outline: none; border-color: var(--primary); }
-
     .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill-btn {
-      border: 1px solid var(--glass-border); background: rgba(20, 31, 56, 0.78); color: var(--text-muted);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
+    .pill-btn { border: 1px solid var(--glass-border); background: rgba(20, 31, 56, 0.78); color: var(--text-muted); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
     body.light .pill-btn { background: rgba(255,255,255,0.85); }
     .pill-btn:hover { color: var(--text); background: var(--glass-hover); }
     .pill-btn.active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: transparent; }
 
     .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 365px), 1fr)); gap: 16px; }
-    .case-card {
-      border-radius: 18px; padding: 16px; display: flex; flex-direction: column;
-      content-visibility: auto;
-      contain-intrinsic-size: 270px;
-      contain: layout style;
-      transition: border-color 0.15s;
-    }
+    .case-card { border-radius: 18px; padding: 16px; display: flex; flex-direction: column; content-visibility: auto; contain-intrinsic-size: auto 295px; contain: layout style; transition: border-color 0.15s; }
     @media (hover: hover) { .case-card:hover { border-color: rgba(56, 189, 248, 0.45); } }
-    .case-card.learned { border-color: rgba(34, 197, 94, 0.6); background: linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(16, 26, 46, 0.86) 55%); }
+    .case-card.learned { border-color: rgba(34, 197, 94, 0.6); background: linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(16, 26, 46, 0.88) 55%); }
     body.light .case-card.learned { background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), #ffffff 55%); }
     .case-card.selected-queue { border-color: rgba(245, 158, 11, 0.85); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
-
     .case-top { display: flex; gap: 12px; align-items: flex-start; }
-    .case-svg-wrap {
-      width: 92px; height: 92px; flex-shrink: 0;
-      background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 14px;
-      display: flex; align-items: center; justify-content: center; padding: 4px;
-    }
+    .case-svg-wrap { width: 92px; height: 92px; flex-shrink: 0; background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 4px; }
     .case-meta { flex: 1; min-width: 0; }
     .case-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; align-items: center; }
     .badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: rgba(56, 189, 248, 0.18); color: var(--primary); }
     .badge-2look { background: rgba(245, 158, 11, 0.22); color: var(--accent); }
     .case-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 3px; }
     .case-tip { font-size: 0.81rem; color: var(--text-muted); }
-
     .case-actions-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .select-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--chip-bg); }
     .select-check input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
     .learn-toggle { margin-left: auto; border: 1px solid var(--glass-border); background: var(--chip-bg); color: var(--text-muted); border-radius: 8px; padding: 3px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .learn-toggle.done { background: var(--green); color: #fff; border-color: var(--green); }
+    .group-divider { grid-column: 1 / -1; margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: rgba(20, 31, 56, 0.78); border: 1px solid var(--glass-border); border-left: 4px solid var(--primary); font-weight: 800; font-size: 0.98rem; }
+    body.light .group-divider { background: rgba(255, 255, 255, 0.88); }
 
-    .group-divider { grid-column: 1 / -1; margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: rgba(20, 31, 56, 0.75); border: 1px solid var(--glass-border); border-left: 4px solid var(--primary); font-weight: 800; font-size: 0.98rem; }
-    body.light .group-divider { background: rgba(255, 255, 255, 0.85); }
-
-    /* Beginner */
+    /* BEGINNER */
     .part-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .part-card { border-radius: 20px; padding: clamp(16px, 2.2vw, 22px); margin-bottom: 18px; }
     .part-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
@@ -408,64 +266,32 @@
     .notation-card .n-title { font-weight: 700; font-size: 0.9rem; }
     .notation-card .n-desc { font-size: 0.79rem; color: var(--text-muted); }
 
-    /* Floating Bar */
-    .floating-queue-bar {
-      position: fixed; bottom: 18px; left: 50%; transform: translate3d(-50%, 120px, 0); z-index: 150;
-      padding: 10px 16px; border-radius: 999px; background: var(--glass-bg-strong);
-      border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      transition: transform 0.24s var(--ease-fluent); max-width: 94vw;
-    }
+    /* FLOATING BAR */
+    .floating-queue-bar { position: fixed; bottom: 18px; left: 50%; transform: translate3d(-50%, 120px, 0); z-index: 150; padding: 10px 16px; border-radius: 999px; background: var(--glass-bg-strong); border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; transition: transform 0.24s var(--ease-fluent); max-width: 94vw; }
     .floating-queue-bar.visible { transform: translate3d(-50%, 0, 0); }
 
-    /* ==================== MODALS ==================== */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 300;
-      background: rgba(5, 8, 18, 0.76);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center;
-      padding: 12px; overflow-y: auto;
-    }
+    /* MODALS */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(5, 8, 18, 0.8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
     .modal-backdrop.open { display: flex; }
-
-    .practice-dialog, .changelog-dialog {
-      width: 100%; max-width: 930px; max-height: 94vh; overflow-y: auto;
-      border-radius: 24px; padding: clamp(16px, 2.8vw, 26px);
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border); box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
-    }
-    .changelog-dialog { max-width: 640px; }
-
+    .practice-dialog, .changelog-dialog { width: 100%; max-width: 930px; max-height: 94vh; overflow-y: auto; border-radius: 24px; padding: clamp(16px, 2.8vw, 26px); background: var(--glass-bg-strong); border: 1px solid var(--glass-border); box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight); }
+    .changelog-dialog { max-width: 660px; }
     .practice-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--glass-border); }
     .practice-main-grid { display: grid; grid-template-columns: 275px 1fr; gap: 16px; margin-top: 14px; align-items: start; }
     @media (max-width: 780px) { .practice-main-grid { grid-template-columns: 1fr; } }
-
-    .practice-3d-panel {
-      background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 18px;
-      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
+    .practice-3d-panel { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .player-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; width: 100%; }
     .player-controls .fluent-btn { padding: 6px 10px; font-size: 0.79rem; }
-
     .practice-step-box { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
-    .practice-timer-box {
-      border-radius: 16px; padding: 14px; text-align: center;
-      background: rgba(14, 165, 233, 0.09); border: 1px solid var(--glass-border);
-      user-select: none; -webkit-user-select: none; cursor: pointer; margin-bottom: 12px;
-    }
+    .practice-timer-box { border-radius: 16px; padding: 14px; text-align: center; background: rgba(14, 165, 233, 0.09); border: 1px solid var(--glass-border); user-select: none; -webkit-user-select: none; cursor: pointer; margin-bottom: 12px; }
     .practice-timer-box.holding { border-color: var(--red); background: rgba(239, 68, 68, 0.12); }
     .practice-timer-box.ready { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
     .p-digits { font-family: 'JetBrains Mono', monospace; font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .holding .p-digits { color: var(--red); }
-    .ready .p-digits { color: var(--green); }
+    .holding .p-digits { color: var(--red); } .ready .p-digits { color: var(--green); }
     .solution-blur.hidden-sol .algo-raw, .solution-blur.hidden-sol .moves-grid { filter: blur(8px); user-select: none; opacity: 0.35; pointer-events: none; }
 
     .cl-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
     .cl-item { background: var(--chip-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px 16px; }
-    .cl-item.cl-latest {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), var(--chip-bg) 65%);
-    }
+    .cl-item.cl-latest { border-color: rgba(56, 189, 248, 0.55); background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), var(--chip-bg) 65%); }
     .cl-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .cl-ver { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.82rem; padding: 2px 9px; border-radius: 7px; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
     .cl-date { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
@@ -473,14 +299,7 @@
     .cl-title { font-size: 1.02rem; font-weight: 800; margin-bottom: 6px; }
     .cl-bullets { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--text-muted); }
 
-    .toast {
-      position: fixed; bottom: 20px; right: 20px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
-      padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.88rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      opacity: 0; pointer-events: none; transform: translate3d(0, 12px, 0);
-      transition: opacity 0.2s, transform 0.2s; z-index: 999;
-    }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none; transform: translate3d(0, 12px, 0); transition: opacity 0.2s, transform 0.2s; z-index: 999; }
     .toast.show { opacity: 1; transform: translate3d(0, 0, 0); }
 
     @media (max-width: 600px) {
@@ -492,7 +311,7 @@
   </style>
 </head>
 <body>
-  <!-- TRANG ĐĂNG NHẬP ĐẦU TIÊN (TỰ VIẾT HOA & LỌC HỒ SƠ) -->
+  <!-- TRANG ĐĂNG NHẬP -->
   <div class="login-overlay" id="login-overlay">
     <div class="login-card">
       <form id="login-form">
@@ -501,38 +320,21 @@
           <h1>Đăng Nhập Học Giải Rubik 3D</h1>
           <p>Họ tên, Lớp và Trường tự động viết hoa chuẩn và lọc ký tự hợp lệ</p>
         </div>
-
         <div class="form-group">
-          <label for="inp-name">
-            <span>Họ và Tên</span>
-            <span class="form-hint">Tự viết hoa chữ cái đầu</span>
-          </label>
+          <label for="inp-name"><span>Họ và Tên</span><span class="form-hint">Tự viết hoa chữ cái đầu</span></label>
           <input type="text" id="inp-name" class="fluent-input" placeholder="Họ Tên" autocomplete="name" required />
         </div>
-
         <div class="form-group">
-          <label for="inp-class">
-            <span>Lớp</span>
-            <span class="form-hint">Tự viết HOA toàn bộ</span>
-          </label>
+          <label for="inp-class"><span>Lớp</span><span class="form-hint">Tự viết HOA toàn bộ</span></label>
           <input type="text" id="inp-class" class="fluent-input" placeholder="Ví dụ: 7A4" required />
         </div>
-
         <div class="form-group">
-          <label for="inp-school">
-            <span>Trường</span>
-            <span class="form-hint">Tự viết hoa chuẩn THCS</span>
-          </label>
+          <label for="inp-school"><span>Trường</span><span class="form-hint">Tự viết hoa chuẩn THCS</span></label>
           <input type="text" id="inp-school" class="fluent-input" placeholder="Ví dụ: THCS Phong Phú" required />
         </div>
-
         <div class="login-err" id="login-err"></div>
-
-        <button type="submit" class="fluent-btn primary" style="width:100%;padding:12px;font-size:0.96rem;margin-top:4px;">
-          Vào Học & Giải Rubik 3D
-        </button>
+        <button type="submit" class="fluent-btn primary" style="width:100%;padding:12px;font-size:0.96rem;margin-top:4px;">Vào Học & Giải Rubik 3D</button>
       </form>
-
       <div class="saved-profiles-box" id="saved-profiles-box" style="display:none;">
         <div class="saved-profiles-head">
           <span>Hồ sơ đã lưu (<span id="saved-profiles-count">0</span>)</span>
@@ -551,7 +353,6 @@
         <div class="brand-logo"><span></span><span></span><span></span><span></span></div>
         <span>CubeMaster <span style="color:var(--primary)">3D</span></span>
       </div>
-
       <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="timer">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
@@ -574,9 +375,8 @@
           PLL (21)
         </button>
       </nav>
-
       <div class="header-actions">
-        <button class="fluent-btn" id="open-changelog-btn" title="Xem nhật ký cập nhật từ app.js">
+        <button class="fluent-btn" id="open-changelog-btn" title="Xem toàn bộ nhật ký cập nhật từ app.js">
           <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span id="header-cl-ver">Cập nhật</span>
         </button>
@@ -603,7 +403,7 @@
         <div class="scramble-top">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="badge">3x3x3 WCA</span>
-            <span style="font-weight:700;font-size:0.9rem;">Công thức tráo (Scramble)</span>
+            <span style="font-weight:700;font-size:0.9rem;">Công thức tráo (Scramble — Trắng trên, Xanh lá trước)</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="fluent-btn" id="toggle-scramble-dirs-btn">Hướng xoay tráo: <span id="scramble-dirs-lbl">BẬT</span></button>
@@ -627,12 +427,10 @@
             <div class="stat-box"><div class="stat-label">Ao5</div><div class="stat-val" id="stat-ao5">-</div></div>
             <div class="stat-box"><div class="stat-label">Ao12</div><div class="stat-val" id="stat-ao12">-</div></div>
           </div>
-
           <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
             Lịch sử giải (<span id="solve-count">0</span> lượt)
           </div>
           <div class="solve-list" id="solve-list"></div>
-
           <div class="net-wrap">
             <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
               Mô phỏng Rubik 3D sau khi tráo (Kéo xoay 360°)
@@ -660,14 +458,13 @@
       <div class="glass section-hero">
         <div>
           <h1>Giải Rubik 3x3 Cơ Bản — 4 Phần Trực Quan</h1>
-          <p>Nhìn khối Rubik thật trên tay, đối chiếu hình từng trường hợp bên dưới rồi bấm <strong>Học & Giải 3D</strong> để xem hướng dẫn xoay từng bước trên khối Rubik 3D đầy đủ 6 màu.</p>
+          <p>Chuẩn WCA: Đặt mặt <strong>Vàng lên trên</strong>, <strong>Trắng ở đáy</strong>, <strong>Xanh lá phía trước</strong> (Cam bên phải, Đỏ bên trái). Chọn đúng thế rồi bấm <strong>Học & Giải 3D</strong>.</p>
         </div>
         <div class="progress-pill">
           <div class="p-num" id="beg-progress">0 / 22</div>
           <div class="p-lbl">Trường hợp cơ bản đã thuộc</div>
         </div>
       </div>
-
       <div class="part-nav" id="beg-part-filters">
         <button class="pill-btn active" data-part="all">Tất cả 4 Phần</button>
         <button class="pill-btn" data-part="notation">Bảng Ký Hiệu</button>
@@ -676,7 +473,6 @@
         <button class="pill-btn" data-part="p3">Phần 3: Mặt Vàng (10 TH)</button>
         <button class="pill-btn" data-part="p4">Phần 4: Tầng 3 (5 TH)</button>
       </div>
-
       <div id="beginner-content"></div>
     </section>
 
@@ -685,22 +481,21 @@
       <div class="glass section-hero">
         <div>
           <h1>CFOP — F2L Đầy Đủ (41 / 41 Trường Hợp)</h1>
-          <p>Xem hình Rubik đang gặp, chọn đúng trường hợp và bấm <strong>Học & Giải 3D</strong> để xem khối 3D xoay từng bước. Thuộc rồi bấm <strong>Đã thuộc</strong>.</p>
+          <p>Xem hình Rubik chuẩn WCA (Vàng trên, Xanh lá trước, Cam phải), chọn đúng trường hợp và bấm <strong>Học & Giải 3D</strong>.</p>
         </div>
         <div class="progress-pill">
           <div class="p-num" id="f2l-progress">0 / 41</div>
           <div class="p-lbl">Đã thuộc F2L</div>
         </div>
       </div>
-
       <div class="toolbar">
         <input type="text" class="search-input" id="f2l-search" placeholder="Tìm F2L (VD: F2L 1, khe, trắng lên...)..." />
         <div class="filter-pills" id="f2l-filters">
           <button class="pill-btn active" data-filter="all">Tất cả (41)</button>
           <button class="pill-btn" data-filter="basic">Cơ bản (4)</button>
           <button class="pill-btn" data-filter="u-layer">Tầng U (20)</button>
-          <button class="pill-btn" data-filter="edge-slot">Cạnh ở khe (6)</button>
           <button class="pill-btn" data-filter="corner-slot">Góc ở khe (6)</button>
+          <button class="pill-btn" data-filter="edge-slot">Cạnh ở khe (6)</button>
           <button class="pill-btn" data-filter="both-slot">Cả 2 ở khe (5)</button>
           <button class="pill-btn" data-filter="unlearned">Chưa thuộc</button>
         </div>
@@ -720,7 +515,6 @@
           <div class="p-lbl">Đã thuộc OLL</div>
         </div>
       </div>
-
       <div class="toolbar">
         <input type="text" class="search-input" id="oll-search" placeholder="Tìm OLL (VD: OLL 27, 57, Sune, Chấm...)..." />
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -753,7 +547,6 @@
           <div class="p-lbl">Đã thuộc PLL</div>
         </div>
       </div>
-
       <div class="toolbar">
         <input type="text" class="search-input" id="pll-search" placeholder="Tìm PLL (VD: T Perm, Jb, Ua, Ga...)..." />
         <div class="filter-pills" id="pll-filters">
@@ -778,14 +571,14 @@
     <button class="fluent-btn" id="clear-queue-btn">Bỏ chọn</button>
   </div>
 
-  <!-- CHANGELOG MODAL (LẤY TỪ app.js) -->
+  <!-- CHANGELOG MODAL (ĐỌC 100% TỪ app.js) -->
   <div class="modal-backdrop" id="changelog-modal">
     <div class="changelog-dialog">
       <div class="practice-head">
         <div>
-          <span class="badge" style="margin-bottom:6px;display:inline-block;">NHẬT KÝ CẬP NHẬT (LẤY TỪ app.js)</span>
+          <span class="badge" id="cl-source-badge" style="margin-bottom:6px;display:inline-block;">NHẬT KÝ CẬP NHẬT • ĐỌC FULL TỪ app.js</span>
           <h2 style="font-size:1.3rem;font-weight:800;">Có Gì Mới Trên CubeMaster 3D?</h2>
-          <p style="font-size:0.84rem;color:var(--text-muted);margin-top:2px;">Tự động hiện mỗi khi mở trang web. <code>app.js</code> để thêm bản cập nhật mới.</p>
+          <p id="cl-subtitle" style="font-size:0.84rem;color:var(--text-muted);margin-top:2px;">Đang nạp dữ liệu từ <code>app.js</code>...</p>
         </div>
         <button class="fluent-btn" id="cl-close-x">Đóng</button>
       </div>
@@ -811,7 +604,7 @@
       <div class="practice-main-grid">
         <div class="practice-3d-panel">
           <div style="font-size:0.8rem;font-weight:800;color:var(--primary);text-align:center;">
-            Rubik 3D Đầy Đủ 6 Màu (Kéo xoay 360°)
+            Rubik 3D Chuẩn WCA 6 Màu (Kéo xoay 360°)
           </div>
           <div id="p-3d-wrap"></div>
           <div style="font-size:0.78rem;color:var(--text-muted);" id="p-step-status">Thế ban đầu</div>
@@ -868,42 +661,64 @@
 
   <div class="toast" id="toast">Đã sao chép công thức</div>
 
-  <!-- Nạp file app.js chứa CHANGELOG_LIST -->
+  <!-- Nạp toàn bộ CHANGELOG_LIST từ file app.js -->
   <script src="app.js"></script>
-
   <script>
     // =========================================================================
-    // 1. CHANGELOG (TỪ app.js) & ĐĂNG NHẬP / ĐĂNG XUẤT / LỌC HỒ SƠ
+    // 1. TIỆN ÍCH AN TOÀN, CHANGELOG FULL TỪ app.js & ĐĂNG NHẬP / LỌC HỒ SƠ
     // =========================================================================
-    const ACTIVE_CHANGELOG = (typeof CHANGELOG_LIST !== "undefined" && Array.isArray(CHANGELOG_LIST) && CHANGELOG_LIST.length)
-      ? CHANGELOG_LIST
-      : [{
-          version: "v2.1",
-          date: "02/05/2025",
-          tag: "Chưa nạp app.js",
-          title: "Chưa tìm thấy file app.js cùng thư mục",
-          items: [
-            "-- Hãy đặt file app.js chung thư mục với index.html.",
-            "-- Trong app.js khai báo biến var CHANGELOG_LIST = [ ... ]; để hiển thị tại đây."
-          ]
-        }];
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+    function safeJSONParse(raw, fallback) {
+      try { const v = JSON.parse(raw); return v ?? fallback; } catch (_) { return fallback; }
+    }
+
+    function getChangelogFromAppJs() {
+      const list = (typeof window !== "undefined" && Array.isArray(window.CHANGELOG_LIST))
+        ? window.CHANGELOG_LIST
+        : (typeof CHANGELOG_LIST !== "undefined" && Array.isArray(CHANGELOG_LIST) ? CHANGELOG_LIST : null);
+      return (list && list.length) ? { ok: true, items: list } : { ok: false, items: [] };
+    }
 
     const clModal = document.getElementById("changelog-modal");
     let changelogOpen = false;
 
     function renderChangelog() {
       const listEl = document.getElementById("changelog-list");
-      const latestVer = ACTIVE_CHANGELOG[0]?.version || "Mới";
+      const subEl = document.getElementById("cl-subtitle");
+      const badgeEl = document.getElementById("cl-source-badge");
+      const { ok, items } = getChangelogFromAppJs();
+
+      if (!ok) {
+        document.getElementById("header-cl-ver").textContent = "Cập nhật (app.js?)";
+        badgeEl.textContent = "KHÔNG TÌM THẤY DỮ LIỆU TỪ app.js";
+        subEl.innerHTML = `Chưa thấy biến <code>CHANGELOG_LIST</code> từ file <code>app.js</code>.`;
+        listEl.innerHTML = `
+          <div class="cl-item">
+            <div class="cl-title">Chưa nạp được file app.js</div>
+            <ul class="cl-bullets">
+              <li>-- Hãy đặt file <code>app.js</code> cùng thư mục với <code>index.html</code>.</li>
+              <li>-- Đảm bảo trong <code>app.js</code> có khai báo mảng <code>var CHANGELOG_LIST = [ ... ];</code>.</li>
+            </ul>
+          </div>`;
+        return;
+      }
+
+      const latestVer = items[0]?.version || "Mới";
       document.getElementById("header-cl-ver").textContent = `Cập nhật (${latestVer})`;
-      listEl.innerHTML = ACTIVE_CHANGELOG.map((entry, idx) => `
+      badgeEl.textContent = `NHẬT KÝ CẬP NHẬT • ${items.length} PHIÊN BẢN TỪ app.js`;
+      subEl.innerHTML = `Hiển thị đầy đủ <strong>${items.length}</strong> bản cập nhật được nạp trực tiếp từ <code>app.js</code>.`;
+
+      listEl.innerHTML = items.map((entry, idx) => `
         <div class="cl-item ${idx === 0 ? "cl-latest" : ""}">
           <div class="cl-meta">
-            <span class="cl-ver">${entry.version}</span>
-            <span class="cl-date">Ngày ${entry.date}</span>
-            ${entry.tag ? `<span class="cl-tag">${entry.tag}</span>` : ""}
+            <span class="cl-ver">${escapeHtml(entry.version || ("v" + (items.length - idx)))}</span>
+            ${entry.date ? `<span class="cl-date">Ngày ${escapeHtml(entry.date)}</span>` : ""}
+            ${entry.tag ? `<span class="cl-tag">${escapeHtml(entry.tag)}</span>` : ""}
           </div>
-          <div class="cl-title">${entry.title}</div>
-          <ul class="cl-bullets">${entry.items.map(line => `<li>${line}</li>`).join("")}</ul>
+          <div class="cl-title">${escapeHtml(entry.title || "Cập nhật mới")}</div>
+          <ul class="cl-bullets">${(Array.isArray(entry.items) ? entry.items : []).map(line => `<li>${escapeHtml(line)}</li>`).join("")}</ul>
         </div>
       `).join("");
     }
@@ -915,9 +730,7 @@
     document.getElementById("cl-ok-btn").addEventListener("click", closeChangelog);
     clModal.addEventListener("click", e => { if (e.target.id === "changelog-modal") closeChangelog(); });
 
-    // --- TỰ VIẾT HOA TIẾNG VIỆT & LỌC KÝ TỰ ĐĂNG NHẬP ---
     const SCHOOL_ACRONYMS = new Set(["THPT", "THCS", "TH", "GDNN", "GDTX", "ĐH", "CĐ", "TC", "PTTH", "PTCS", "MN"]);
-
     function toTitleCaseVI(str, preserveAcronyms = false) {
       return str.split(/(\s+)/).map(part => {
         if (!part || /^\s+$/.test(part)) return part;
@@ -926,25 +739,15 @@
         return part.charAt(0).toLocaleUpperCase("vi-VN") + part.slice(1).toLocaleLowerCase("vi-VN");
       }).join("");
     }
-
-    function formatNameInput(val) {
-      const cleaned = val.replace(/[^a-zA-ZÀ-ỹĐđ\s]/g, "").replace(/\s{2,}/g, " ");
-      return toTitleCaseVI(cleaned, false);
-    }
-    function formatClassInput(val) {
-      return val.replace(/[^a-zA-Z0-9À-ỹĐđ\s\-_.]/g, "").replace(/\s{2,}/g, " ").toLocaleUpperCase("vi-VN");
-    }
-    function formatSchoolInput(val) {
-      const cleaned = val.replace(/[^a-zA-Z0-9À-ỹĐđ\s\-_.,/()]/g, "").replace(/\s{2,}/g, " ");
-      return toTitleCaseVI(cleaned, true);
-    }
+    function formatNameInput(val) { return toTitleCaseVI(val.replace(/[^a-zA-ZÀ-ỹĐđ\s]/g, "").replace(/\s{2,}/g, " "), false); }
+    function formatClassInput(val) { return val.replace(/[^a-zA-Z0-9À-ỹĐđ\s\-_.]/g, "").replace(/\s{2,}/g, " ").toLocaleUpperCase("vi-VN"); }
+    function formatSchoolInput(val) { return toTitleCaseVI(val.replace(/[^a-zA-Z0-9À-ỹĐđ\s\-_.,/()]/g, "").replace(/\s{2,}/g, " "), true); }
 
     function bindAutoFormat(inputEl, formatter) {
       let composing = false;
       const run = () => {
         if (composing) return;
-        const pos = inputEl.selectionStart;
-        const oldLen = inputEl.value.length;
+        const pos = inputEl.selectionStart, oldLen = inputEl.value.length;
         const formatted = formatter(inputEl.value);
         if (formatted !== inputEl.value) {
           inputEl.value = formatted;
@@ -955,9 +758,7 @@
       inputEl.addEventListener("compositionstart", () => { composing = true; });
       inputEl.addEventListener("compositionend", () => { composing = false; run(); });
       inputEl.addEventListener("input", e => { if (!e.isComposing) run(); });
-      inputEl.addEventListener("blur", () => {
-        inputEl.value = formatter(inputEl.value).trim().replace(/\s+/g, " ");
-      });
+      inputEl.addEventListener("blur", () => { inputEl.value = formatter(inputEl.value).trim().replace(/\s+/g, " "); });
     }
 
     const inpName = document.getElementById("inp-name");
@@ -967,8 +768,9 @@
     bindAutoFormat(inpClass, formatClassInput);
     bindAutoFormat(inpSchool, formatSchoolInput);
 
-    let userProfile = JSON.parse(localStorage.getItem("cm_profile") || "null");
-    let savedProfiles = JSON.parse(localStorage.getItem("cm_profiles") || "[]");
+    let userProfile = safeJSONParse(localStorage.getItem("cm_profile"), null);
+    let savedProfiles = safeJSONParse(localStorage.getItem("cm_profiles"), []);
+    if (!Array.isArray(savedProfiles)) savedProfiles = [];
     if (userProfile && userProfile.name && !savedProfiles.some(p => p.id === userProfile.id)) {
       if (!userProfile.id) userProfile.id = `${userProfile.name}_${userProfile.className}_${userProfile.school}`.toLowerCase().replace(/\s+/g, "_");
       savedProfiles.unshift(userProfile);
@@ -979,6 +781,7 @@
     const loginOverlay = document.getElementById("login-overlay");
     const profileFilterInp = document.getElementById("profile-filter-inp");
     const logoutBtn = document.getElementById("logout-btn");
+    const profilesListEl = document.getElementById("profiles-list");
 
     function getProfileStorageKey(base) {
       return userProfile && userProfile.id ? `${base}_${userProfile.id}` : null;
@@ -994,64 +797,64 @@
 
       const q = (profileFilterInp.value || "").trim().toLowerCase();
       const filtered = savedProfiles.filter(p => !q || `${p.name} ${p.className} ${p.school}`.toLowerCase().includes(q));
-      const listEl = document.getElementById("profiles-list");
-
       if (!filtered.length) {
-        listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);text-align:center;padding:8px;">Không tìm thấy hồ sơ khớp bộ lọc.</div>`;
+        profilesListEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);text-align:center;padding:8px;">Không tìm thấy hồ sơ khớp bộ lọc.</div>`;
         return;
       }
-      listEl.innerHTML = filtered.map(p => {
+      profilesListEl.innerHTML = filtered.map(p => {
         const isCurrent = userProfile && userProfile.id === p.id;
+        const pidAttr = escapeHtml(p.id);
         return `
           <div class="profile-row ${isCurrent ? "active-prof" : ""}">
-            <div class="profile-info" onclick="switchToProfile('${p.id}')">
-              <div class="profile-name">${p.name} ${isCurrent ? "(Đang dùng)" : ""}</div>
-              <div class="profile-sub">Lớp ${p.className} • ${p.school}</div>
+            <div class="profile-info" data-switch-pid="${pidAttr}">
+              <div class="profile-name">${escapeHtml(p.name)} ${isCurrent ? "(Đang dùng)" : ""}</div>
+              <div class="profile-sub">Lớp ${escapeHtml(p.className)} • ${escapeHtml(p.school)}</div>
             </div>
-            <button type="button" class="mini-btn active-danger" title="Xóa hồ sơ này" onclick="removeSavedProfile('${p.id}')">X</button>
+            <button type="button" class="mini-btn active-danger" title="Xóa hồ sơ này" data-del-pid="${pidAttr}">X</button>
           </div>
         `;
       }).join("");
     }
+
+    profilesListEl.addEventListener("click", e => {
+      const delBtn = e.target.closest("[data-del-pid]");
+      if (delBtn) {
+        const pid = delBtn.dataset.delPid;
+        savedProfiles = savedProfiles.filter(p => p.id !== pid);
+        localStorage.setItem("cm_profiles", JSON.stringify(savedProfiles));
+        if (userProfile && userProfile.id === pid) logoutProfile(false);
+        else renderSavedProfilesList();
+        return;
+      }
+      const infoEl = e.target.closest("[data-switch-pid]");
+      if (infoEl) {
+        const found = savedProfiles.find(p => p.id === infoEl.dataset.switchPid);
+        if (!found) return;
+        userProfile = found;
+        localStorage.setItem("cm_profile", JSON.stringify(userProfile));
+        loadUserScopedData();
+        updateProfileUI(true);
+        showToast(`Đã đăng nhập: ${found.name} (${found.className})`);
+      }
+    });
 
     profileFilterInp.addEventListener("input", renderSavedProfilesList);
     document.getElementById("close-login-if-logged").addEventListener("click", () => {
       if (userProfile && userProfile.name) loginOverlay.classList.add("hidden");
     });
 
-    window.switchToProfile = function(pid) {
-      const found = savedProfiles.find(p => p.id === pid);
-      if (!found) return;
-      userProfile = found;
-      localStorage.setItem("cm_profile", JSON.stringify(userProfile));
-      loadUserScopedData();
-      updateProfileUI(true);
-      showToast(`Đã đăng nhập: ${found.name} (${found.className})`);
-    };
-
-    window.removeSavedProfile = function(pid) {
-      savedProfiles = savedProfiles.filter(p => p.id !== pid);
-      localStorage.setItem("cm_profiles", JSON.stringify(savedProfiles));
-      if (userProfile && userProfile.id === pid) logoutProfile(false);
-      else renderSavedProfilesList();
-    };
-
     function logoutProfile(notify = true) {
       closeChangelog();
       if (practiceModalOpen) closePracticeModal();
       userProfile = null;
       localStorage.removeItem("cm_profile");
-      inpName.value = "";
-      inpClass.value = "";
-      inpSchool.value = "";
-      profileFilterInp.value = "";
+      inpName.value = ""; inpClass.value = ""; inpSchool.value = ""; profileFilterInp.value = "";
       document.getElementById("login-err").style.display = "none";
       document.getElementById("timer-digits").textContent = "0.00";
       loadUserScopedData();
       updateProfileUI(false);
       if (notify) showToast("Đã đăng xuất tài khoản");
     }
-
     logoutBtn.addEventListener("click", () => logoutProfile(true));
 
     function updateProfileUI(autoShowChangelog = false) {
@@ -1060,9 +863,7 @@
         loginOverlay.classList.add("hidden");
         document.getElementById("header-user-info").textContent = `${userProfile.name} - ${userProfile.className} - ${userProfile.school}`;
         logoutBtn.style.display = "inline-flex";
-        inpName.value = userProfile.name;
-        inpClass.value = userProfile.className;
-        inpSchool.value = userProfile.school;
+        inpName.value = userProfile.name; inpClass.value = userProfile.className; inpSchool.value = userProfile.school;
         if (autoShowChangelog) openChangelog();
       } else {
         loginOverlay.classList.remove("hidden");
@@ -1079,18 +880,9 @@
       inpName.value = name; inpClass.value = className; inpSchool.value = school;
 
       const errEl = document.getElementById("login-err");
-      if (name.length < 3 || !name.includes(" ")) {
-        errEl.textContent = "Họ và Tên cần có ít nhất 2 từ (VD: Nguyễn Minh Anh).";
-        errEl.style.display = "block"; inpName.focus(); return;
-      }
-      if (className.length < 1) {
-        errEl.textContent = "Vui lòng nhập tên Lớp hợp lệ (VD: 7A4).";
-        errEl.style.display = "block"; inpClass.focus(); return;
-      }
-      if (school.length < 3) {
-        errEl.textContent = "Vui lòng nhập đầy đủ tên Trường (VD: THCS Phong Phú).";
-        errEl.style.display = "block"; inpSchool.focus(); return;
-      }
+      if (name.length < 3 || !name.includes(" ")) { errEl.textContent = "Họ và Tên cần có ít nhất 2 từ (VD: Nguyễn Minh Anh)."; errEl.style.display = "block"; inpName.focus(); return; }
+      if (className.length < 1) { errEl.textContent = "Vui lòng nhập tên Lớp hợp lệ (VD: 7A4)."; errEl.style.display = "block"; inpClass.focus(); return; }
+      if (school.length < 3) { errEl.textContent = "Vui lòng nhập đầy đủ tên Trường (VD: THCS Phong Phú)."; errEl.style.display = "block"; inpSchool.focus(); return; }
       errEl.style.display = "none";
 
       const pid = `${name}_${className}_${school}`.toLowerCase().replace(/\s+/g, "_");
@@ -1111,14 +903,13 @@
     let toastTimeout = null;
     function showToast(msg) {
       const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
+      toast.textContent = msg; toast.classList.add("show");
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
     // =========================================================================
-    // 2. DỊCH KÝ HIỆU -> HƯỚNG XOAY TIẾNG VIỆT
+    // 2. DỊCH KÝ HIỆU -> HƯỚNG XOAY TIẾNG VIỆT (CÓ CACHE HTML)
     // =========================================================================
     const MOVE_DICT = {
       "R":   { arrow: "↑",  dir: "Phải lên",     face: "R" },
@@ -1185,9 +976,11 @@
       return t;
     }
 
+    const moveChipsCache = {};
     function renderMovesChips(algStr, highlightIdx = -1) {
+      if (highlightIdx === -1 && moveChipsCache[algStr]) return moveChipsCache[algStr];
       const tokens = algStr.trim().split(/\s+/).filter(Boolean);
-      return tokens.map((raw, idx) => {
+      const html = tokens.map((raw, idx) => {
         const t = normalizeToken(raw);
         const info = MOVE_DICT[t] || { arrow: "•", dir: t, face: "rot" };
         let cls = `move-chip face-${info.face}`;
@@ -1197,10 +990,12 @@
         }
         return `<div class="${cls}"><span class="m-sym">${raw}</span><span class="m-arrow">${info.arrow}</span><span class="m-dir">${info.dir}</span></div>`;
       }).join("");
+      if (highlightIdx === -1) moveChipsCache[algStr] = html;
+      return html;
     }
 
     function renderAlgoBox(algStr, label = "", highlightIdx = -1) {
-      const escaped = algStr.replace(/"/g, "&quot;");
+      const escaped = algStr.replace(/'/g, "\\'").replace(/"/g, "&quot;");
       return `<div class="algo-box"><div class="algo-header"><div>${label ? `<span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-right:6px;">${label}</span>` : ""}<span class="algo-raw">${algStr}</span></div><button class="copy-btn" onclick="copyAlgo('${escaped}', this)">Sao chép</button></div><div class="moves-grid">${renderMovesChips(algStr, highlightIdx)}</div></div>`;
     }
 
@@ -1215,14 +1010,17 @@
     };
 
     // =========================================================================
-    // 3. ENGINE RUBIK TOÁN HỌC & RUBIK 3D 27 KHỐI ĐẦY ĐỦ 6 MÀU
+    // 3. ENGINE RUBIK CHUẨN WCA THẬT & RUBIK 3D 27 KHỐI
+    // Chuẩn WCA (Trắng trên, Xanh lá trước): U=W, F=G, R=R, D=Y, L=O, B=B
+    // Lật mặt Vàng lên trên (z2):            U=Y, F=G, R=O, D=W, L=R, B=B
     // =========================================================================
     const COLORS = {
       W: "#ffffff", Y: "#facc15", G: "#22c55e",
       B: "#3b82f6", R: "#ef4444", O: "#f97316", X: "#334155"
     };
+    const COLOR_LABELS = { W: "Mặt Trắng", Y: "Mặt Vàng", G: "Xanh lá", B: "Xanh dương", R: "Mặt Đỏ", O: "Mặt Cam" };
 
-    function createCube(u = "Y", f = "G", r = "R", d = "W", l = "O", b = "B") {
+    function createCube(u = "Y", f = "G", r = "O", d = "W", l = "R", b = "B") {
       return { U: Array(9).fill(u), F: Array(9).fill(f), R: Array(9).fill(r), D: Array(9).fill(d), L: Array(9).fill(l), B: Array(9).fill(b) };
     }
     function cloneCube(c) {
@@ -1276,11 +1074,7 @@
 
     function invertAlg(algStr) {
       const tokens = algStr.trim().split(/\s+/).filter(Boolean).map(normalizeToken).filter(Boolean).reverse();
-      return tokens.map(t => {
-        if (t.includes("2")) return t;
-        if (t.endsWith("'")) return t.slice(0, -1);
-        return t + "'";
-      }).join(" ");
+      return tokens.map(t => t.includes("2") ? t : (t.endsWith("'") ? t.slice(0, -1) : t + "'")).join(" ");
     }
 
     function getStartState(baseCube, algStr) {
@@ -1306,10 +1100,12 @@
         this.el = containerEl;
         this.rotX = opts.rotX ?? -26;
         this.rotY = opts.rotY ?? -36;
-        this.state = opts.state ? cloneCube(opts.state) : createCube("Y", "G", "R", "W", "O", "B");
+        this.state = opts.state ? cloneCube(opts.state) : createCube();
         this.cubies = [];
         this.animTimeout = null;
+        this.animRaf = 0;
         this.animating = false;
+        this.pendingMove = null;
         this.buildDOM();
         this.paint();
       }
@@ -1359,26 +1155,27 @@
 
         const camBar = document.createElement("div");
         camBar.className = "cube-cam-btns";
+        this.camBar = camBar;
         camBar.innerHTML = `
-          <button type="button" class="cam-btn" data-cam="top"><span class="cam-dot" style="background:#facc15"></span>Mặt Vàng</button>
-          <button type="button" class="cam-btn" data-cam="white"><span class="cam-dot" style="background:#ffffff"></span>Mặt Trắng</button>
-          <button type="button" class="cam-btn" data-cam="back"><span class="cam-dot" style="background:#3b82f6"></span>Mặt Sau</button>
+          <button type="button" class="cam-btn" data-cam="top"><span class="cam-dot" data-dot="top"></span><span data-lbl="top">Mặt Trên</span></button>
+          <button type="button" class="cam-btn" data-cam="bottom"><span class="cam-dot" data-dot="bottom"></span><span data-lbl="bottom">Mặt Đáy</span></button>
+          <button type="button" class="cam-btn" data-cam="back"><span class="cam-dot" data-dot="back"></span><span data-lbl="back">Mặt Sau</span></button>
         `;
         camBar.addEventListener("click", e => {
           const btn = e.target.closest(".cam-btn");
           if (!btn) return;
           const cam = btn.dataset.cam;
           if (cam === "top") { this.rotX = -26; this.rotY = -36; }
-          else if (cam === "white") { this.rotX = 34; this.rotY = -36; }
+          else if (cam === "bottom") { this.rotX = 34; this.rotY = -36; }
           else if (cam === "back") { this.rotX = -26; this.rotY = 144; }
-          this.world.style.transition = "transform 0.3s cubic-bezier(0.22,1,0.36,1)";
+          this.world.style.transition = "transform 0.28s cubic-bezier(0.22,1,0.36,1)";
           this.updateCamera();
-          setTimeout(() => { if (this.world) this.world.style.transition = ""; }, 310);
+          setTimeout(() => { if (this.world) this.world.style.transition = ""; }, 290);
         });
         wrap.appendChild(camBar);
         this.el.appendChild(wrap);
 
-        let dragging = false, lx = 0, ly = 0, dragRaf = null;
+        let dragging = false, lx = 0, ly = 0, dragRaf = 0;
         stage.addEventListener("pointerdown", e => {
           dragging = true; lx = e.clientX; ly = e.clientY;
           this.world.style.transition = "";
@@ -1389,18 +1186,27 @@
           this.rotY += (e.clientX - lx) * 0.65;
           this.rotX = Math.max(-85, Math.min(85, this.rotX - (e.clientY - ly) * 0.65));
           lx = e.clientX; ly = e.clientY;
-          if (!dragRaf) {
-            dragRaf = requestAnimationFrame(() => { dragRaf = null; this.updateCamera(); });
-          }
+          if (!dragRaf) { dragRaf = requestAnimationFrame(() => { dragRaf = 0; this.updateCamera(); }); }
         });
         const stopDrag = () => { dragging = false; };
         stage.addEventListener("pointerup", stopDrag);
         stage.addEventListener("pointercancel", stopDrag);
       }
 
+      updateCamLabels() {
+        const uCol = this.state.U[4], dCol = this.state.D[4], bCol = this.state.B[4];
+        const setBtn = (k, col) => {
+          const dot = this.camBar.querySelector(`[data-dot="${k}"]`);
+          const lbl = this.camBar.querySelector(`[data-lbl="${k}"]`);
+          if (dot) dot.style.background = COLORS[col] || "#94a3b8";
+          if (lbl) lbl.textContent = COLOR_LABELS[col] || "Mặt";
+        };
+        setBtn("top", uCol); setBtn("bottom", dCol); setBtn("back", bCol);
+      }
+
       updateCamera() { this.world.style.transform = `rotateX(${this.rotX}deg) rotateY(${this.rotY}deg)`; }
       setCamera(rx, ry) { this.rotX = rx; this.rotY = ry; this.updateCamera(); }
-      setState(newState) { this.cancelAnim(); this.state = cloneCube(newState); this.paint(); }
+      setState(newState) { this.cancelAnim(false); this.state = cloneCube(newState); this.paint(); }
 
       paint() {
         const c = this.state;
@@ -1413,20 +1219,30 @@
           if (stickers.R) stickers.R.style.background = COLORS[c.R[(cy + 1) * 3 + (1 - cz)]];
           if (stickers.L) stickers.L.style.background = COLORS[c.L[(cy + 1) * 3 + (cz + 1)]];
         }
+        this.updateCamLabels();
       }
 
-      cancelAnim() {
+      cancelAnim(commitPending = false) {
         clearTimeout(this.animTimeout);
-        this.pivot.style.transition = ""; this.pivot.style.transform = "";
+        cancelAnimationFrame(this.animRaf);
+        if (commitPending && this.pendingMove) {
+          const { base, count } = this.pendingMove;
+          for (let i = 0; i < count; i++) turnSingle(this.state, base);
+          this.pendingMove = null;
+          this.paint();
+        }
+        this.pendingMove = null;
+        this.pivot.style.transition = "";
+        this.pivot.style.transform = "";
         for (const q of this.cubies) { if (q.el.parentNode === this.pivot) this.world.appendChild(q.el); }
         this.animating = false;
       }
 
-      animateMove(rawToken, duration = 240) {
+      animateMove(rawToken, duration = 210) {
         return new Promise(resolve => {
           const t = normalizeToken(rawToken);
           if (!t) { resolve(); return; }
-          if (this.animating) this.cancelAnim();
+          if (this.animating) this.cancelAnim(true);
           const base = t[0];
           let count = 1;
           if (t.includes("2")) count = 2;
@@ -1445,30 +1261,37 @@
           const [axis, sign, pred] = spec;
           const deg = (count === 3 ? -1 : count) * 90 * sign;
           this.animating = true;
-          this.pivot.style.transition = ""; this.pivot.style.transform = "";
+          this.pendingMove = { base, count };
+          this.pivot.style.transition = "";
+          this.pivot.style.transform = "";
           for (const q of this.cubies) { if (pred(q)) this.pivot.appendChild(q.el); }
-          void this.pivot.offsetWidth;
-          this.pivot.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-          this.pivot.style.transform = `rotate${axis}(${deg}deg)`;
 
-          this.animTimeout = setTimeout(() => {
-            for (let i = 0; i < count; i++) turnSingle(this.state, base);
-            this.cancelAnim();
-            this.paint();
-            resolve();
-          }, duration + 15);
+          this.animRaf = requestAnimationFrame(() => {
+            this.animRaf = requestAnimationFrame(() => {
+              if (!this.animating) { resolve(); return; }
+              this.pivot.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+              this.pivot.style.transform = `rotate${axis}(${deg}deg)`;
+              this.animTimeout = setTimeout(() => {
+                if (this.pendingMove) {
+                  for (let i = 0; i < count; i++) turnSingle(this.state, base);
+                  this.pendingMove = null;
+                }
+                this.cancelAnim(false);
+                this.paint();
+                resolve();
+              }, duration + 16);
+            });
+          });
         });
       }
     }
 
     // =========================================================================
-    // 4. BIỂU TƯỢNG NHẬN DIỆN 2D CHO TỪNG THẾ
+    // 4. BIỂU TƯỢNG NHẬN DIỆN 2D SVG (ĐỒNG BỘ HỆ MÀU WCA Y-G-O-W-R-B)
     // =========================================================================
     function renderOllSvg(algStr, topColor = "Y", setupOverride = "") {
       const base = createCube(topColor, "X", "X", "W", "X", "X");
-      let c;
-      if (setupOverride) { c = cloneCube(base); applyAlg(c, setupOverride); }
-      else { c = getStartState(base, algStr); }
+      const c = setupOverride ? (() => { const x = cloneCube(base); applyAlg(x, setupOverride); return x; })() : getStartState(base, algStr);
       const sq = 22, gap = 2, ox = 14, oy = 14;
       let svg = `<svg viewBox="0 0 100 100" width="84" height="84">`;
       for (let row = 0; row < 3; row++) {
@@ -1491,16 +1314,16 @@
     }
 
     function renderPllSvg(algStr) {
-      const base = createCube("Y", "G", "R", "W", "O", "B");
+      const base = createCube("Y", "G", "O", "W", "R", "B");
       let c = getStartState(base, algStr);
       function countSolved(cube) {
         let s = 0;
-        if (cube.B[2] === "B" && cube.L[0] === "O") s++;
-        if (cube.B[0] === "B" && cube.R[2] === "R") s++;
-        if (cube.F[2] === "G" && cube.R[0] === "R") s++;
-        if (cube.F[0] === "G" && cube.L[2] === "O") s++;
-        if (cube.B[1] === "B") s++; if (cube.R[1] === "R") s++;
-        if (cube.F[1] === "G") s++; if (cube.L[1] === "O") s++;
+        if (cube.B[2] === "B" && cube.L[0] === "R") s++;
+        if (cube.B[0] === "B" && cube.R[2] === "O") s++;
+        if (cube.F[2] === "G" && cube.R[0] === "O") s++;
+        if (cube.F[0] === "G" && cube.L[2] === "R") s++;
+        if (cube.B[1] === "B") s++; if (cube.R[1] === "O") s++;
+        if (cube.F[1] === "G") s++; if (cube.L[1] === "R") s++;
         return s;
       }
       let bestK = 0, bestScore = countSolved(c);
@@ -1532,10 +1355,10 @@
       }
       const center = (r, col) => [ox + col*(sq+gap) + sq/2, oy + r*(sq+gap) + sq/2];
       const cPos = [center(0,0), center(0,2), center(2,2), center(2,0)];
-      const cornerGoal = (a, b) => ({ BO:0, BR:1, GR:2, GO:3 }[[a,b].sort().join("")] ?? -1);
+      const cornerGoal = (a, b) => ({ BR:0, BO:1, GO:2, GR:3 }[[a,b].sort().join("")] ?? -1);
       const cAt = [cornerGoal(c.B[2], c.L[0]), cornerGoal(c.B[0], c.R[2]), cornerGoal(c.F[2], c.R[0]), cornerGoal(c.F[0], c.L[2])];
       const ePos = [center(0,1), center(1,2), center(2,1), center(1,0)];
-      const edgeGoal = col => ({ B:0, R:1, G:2, O:3 }[col] ?? -1);
+      const edgeGoal = col => ({ B:0, O:1, G:2, R:3 }[col] ?? -1);
       const eAt = [edgeGoal(c.B[1]), edgeGoal(c.R[1]), edgeGoal(c.F[1]), edgeGoal(c.L[1])];
       function drawArrow(p1, p2, color) {
         const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
@@ -1551,17 +1374,15 @@
     }
 
     function renderIsoCubeSvg(algStr, fullColors = false, setupOverride = "") {
-      const base = fullColors ? createCube("Y", "G", "R", "W", "O", "B") : {
+      const base = fullColors ? createCube("Y", "G", "O", "W", "R", "B") : {
         U: ["X","X","X","X","Y","X","X","X","X"],
         F: ["X","X","X","G","G","G","G","G","G"],
-        R: ["X","X","X","R","R","R","R","R","R"],
+        R: ["X","X","X","O","O","O","O","O","O"],
         D: ["W","W","W","W","W","W","W","W","W"],
-        L: ["X","X","X","O","O","O","O","O","O"],
+        L: ["X","X","X","R","R","R","R","R","R"],
         B: ["X","X","X","B","B","B","B","B","B"]
       };
-      let c;
-      if (setupOverride) { c = cloneCube(base); applyAlg(c, setupOverride); }
-      else { c = getStartState(base, algStr); }
+      const c = setupOverride ? (() => { const x = cloneCube(base); applyAlg(x, setupOverride); return x; })() : getStartState(base, algStr);
       const ox = 50, oy = 47, ux = 12, uy = 6.5, vz = 13.5;
       const poly = (pts, fill) => `<polygon points="${pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${fill}" stroke="#0f172a" stroke-width="1"/>`;
       let svg = `<svg viewBox="0 0 100 100" width="86" height="86">`;
@@ -1618,17 +1439,17 @@
     // 5. DỮ LIỆU CƠ BẢN 4 PHẦN (22 TH), 41 F2L, 57 OLL, 21 PLL
     // =========================================================================
     const BEGINNER_CASES = [
-      { id: "b1",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.1 Dấu Cộng Trắng (Khớp 4 tâm bên)", alg: "F2 R2 U' B2 L2", setup: "L2 B2 U R2 F2", svgMode: "isoFull", camWhite: true, tip: "Đưa 4 cạnh Trắng lên quanh tâm Vàng (Hoa cúc), xoay khớp tâm bên rồi lật xuống mặt Trắng ở đáy." },
+      { id: "b1",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.1 Dấu Cộng Trắng (Hoa cúc -> Đáy Trắng)", alg: "U2 F2 R2 B2 L2", setup: "L2 B2 R2 F2 U2", svgMode: "isoFull", tip: "Đưa 4 cạnh Trắng lên quanh tâm Vàng (Hoa cúc), xoay U khớp màu tâm bên rồi lật xuống mặt Trắng ở đáy." },
       { id: "b2",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.2 Góc Trắng hướng sang PHẢI", alg: "R U R' U'", setup: "U R U' R'", svgMode: "isoFull", tip: "Viên góc có mặt Trắng quay sang phải: Xoay 1 lần Sexy Move (Lên - Qua - Xuống - Về)." },
       { id: "b3",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.3 Góc Trắng hướng ra TRƯỚC", alg: "U R U' R'", setup: "R U R' U'", svgMode: "isoFull", tip: "Viên góc có mặt Trắng nhìn thẳng ra trước: Xoay U R U' R' (hoặc lặp R U R' U' 5 lần)." },
       { id: "b4",  part: "p1", pName: "Phần 1: Tầng 1 — Dấu Cộng Trắng & 4 Góc Trắng", name: "1.4 Góc Trắng ngửa LÊN TRÊN", alg: "R U R' U' R U R' U' R U R' U'", setup: "R U R' U' R U R' U' R U R' U'", svgMode: "isoFull", tip: "Mặt Trắng ngửa thẳng lên trời: Lặp lại R U R' U' đúng 3 lần là góc tự rơi xuống đáy." },
 
       { id: "b5",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.1 Đưa cạnh tầng trên xuống khe PHẢI", alg: "U R U' R' U' F' U F", setup: "F' U' F U R U R' U'", svgMode: "isoFull", tip: "Khớp cạnh với tâm mặt trước thành chữ T ngược. Màu trên trùng tâm bên PHẢI." },
       { id: "b6",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.2 Đưa cạnh tầng trên xuống khe TRÁI", alg: "U' L' U L U F U' F'", setup: "F U F' U' L' U' L U", svgMode: "isoFull", tip: "Khớp cạnh với tâm mặt trước thành chữ T ngược. Màu trên trùng tâm bên TRÁI." },
-      { id: "b7",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.3 Cạnh bị kẹt sai chiều trong khe", alg: "U R U' R' U' F' U F U2 U R U' R' U' F' U F", setup: "F' U' F U R U R' U' U2 F' U' F U R U R' U'", svgMode: "isoFull", tip: "Dùng công thức đẩy phải để đẩy cạnh kẹt lên tầng U, rồi đưa xuống lại cho đúng chiều." },
+      { id: "b7",  part: "p2", pName: "Phần 2: Tầng 2 — Giải 4 Cạnh Giữa", name: "2.3 Cạnh bị kẹt sai chiều trong khe", alg: "U R U' R' U' F' U F R U' R' U' F' U F", setup: "F' U' F U R U R' F' U' F U R U R' U'", svgMode: "isoFull", tip: "Đẩy cạnh kẹt lên tầng U (U R U' R' U' F' U F), rồi đưa vào lại đúng chiều bằng R U' R' U' F' U F." },
 
-      { id: "b8",  part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.1 Hình Chấm (0 cạnh Vàng)", alg: "F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'", setup: "F R U R' U' F' f R U R' U' f'", svgMode: "oll", tip: "Chỉ có tâm Vàng ở giữa: Xoay F R U R' U' F' sẽ ra chữ L ngược, đặt góc 9h-12h làm tiếp." },
-      { id: "b9",  part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.2 Hình Chữ L Ngược (Góc 9h - 12h)", alg: "F R U R' U' F' F R U R' U' F'", setup: "F R U R' U' F'", svgMode: "oll", tip: "Đặt 2 cạnh Vàng hướng lên trên (12h) và sang trái (9h), xoay công thức 2 lần là ra Dấu cộng Vàng." },
+      { id: "b8",  part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.1 Hình Chấm (0 cạnh Vàng)", alg: "F R U R' U' F' U2 F R U R' U' R U R' U' F'", setup: "F U R U' R' U R U' R' F' U2 F U R U' R' F'", svgMode: "oll", tip: "Chỉ có tâm Vàng ở giữa: Xoay F R U R' U' F' ra chữ L, xoay U2 đưa về 9h-12h rồi làm F + 2x Sexy + F'." },
+      { id: "b9",  part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.2 Hình Chữ L Ngược (Góc 9h - 12h)", alg: "F R U R' U' R U R' U' F'", setup: "F U R U' R' U R U' R' F'", svgMode: "oll", tip: "Đặt 2 cạnh Vàng hướng lên trên (12h) và sang trái (9h), xoay F + 2 lần (R U R' U') + F' là ra Dấu cộng." },
       { id: "b10", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3A: Tạo Dấu Cộng Vàng (3 Trường Hợp)", name: "3A.3 Đường Thẳng Ngang (9h - 3h)", alg: "F R U R' U' F'", setup: "F U R U' R' F'", svgMode: "oll", tip: "Đặt đường thẳng Vàng nằm ngang rồi xoay F R U R' U' F' 1 lần là hoàn thành Dấu cộng Vàng." },
       { id: "b11", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.1 Hình Con Cá thuận (Sune)", alg: "R U R' U R U2 R'", setup: "R U2 R' U' R U' R'", svgMode: "oll", tip: "Có đúng 1 góc Vàng ở góc trước-trái (7h). Xoay 1 lần Sune là full Vàng." },
       { id: "b12", part: "p3", pName: "Phần 3: Mặt Vàng — Bước 3B: Full Mặt Vàng (7 Trường Hợp Dấu Cộng)", name: "3B.2 Hình Con Cá ngược (Anti-Sune)", alg: "R U2 R' U' R U' R'", setup: "R U R' U R U2 R'", svgMode: "oll", tip: "1 góc Vàng ở góc sau-phải (2h), mặt trước-phải có màu Vàng." },
@@ -1670,23 +1491,26 @@
       { id: 22, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 22 — Trắng LÊN (Wide r)", alg: "r U' r' U2 r U r'", tip: "Dùng r 2 lớp không cần xoay khối." },
       { id: 23, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 23 — Dính cặp Trắng LÊN (R)", alg: "U2 R2 U2 R' U' R U' R2", tip: "Thủ thuật R2 siêu mượt." },
       { id: 24, group: "u-layer", gName: "2. Cả 2 ở tầng U (20)", name: "F2L 24 — Dính cặp Trắng LÊN (F)", alg: "F U R U' R' F' R U' R'", tip: "F-Sexy-F' lật cạnh rồi lắp." },
-      { id: 25, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 25 — Cạnh đúng, trắng lên", alg: "U' R' F R F' R U R'", tip: "Hedgeslammer + lắp cặp." },
-      { id: 26, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 26 — Cạnh sai, trắng lên", alg: "U R U' R' F R' F' R", tip: "Đẩy vào + Sledgehammer." },
-      { id: 27, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 27 — Cạnh đúng, trắng phải", alg: "R U' R' U R U' R'", tip: "7 bước R-U mượt nhất." },
-      { id: 28, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 28 — Cạnh đúng, trắng trước", alg: "R U R' U' F R' F' R", tip: "Sexy + Sledgehammer." },
-      { id: 29, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 29 — Cạnh lật, trắng phải", alg: "R' F R F' U R U' R'", tip: "Hedgeslammer + F2L 1." },
-      { id: 30, group: "edge-slot", gName: "3. Cạnh trong khe (6)", name: "F2L 30 — Cạnh lật, trắng trước", alg: "R U R' U' R U R'", tip: "Lôi lên ghép luôn 7 bước." },
-      { id: 31, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 31 — Góc đúng, cạnh sai mặt", alg: "U' R' F R F' R U' R'", tip: "Lật cạnh bằng F rồi lắp." },
-      { id: 32, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 32 — Góc đúng, cạnh cùng mặt", alg: "U R U' R' U R U' R' U R U' R'", tip: "Lặp tổ hợp 3 lần siêu dễ nhớ." },
-      { id: 33, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 33 — Góc phải, cạnh khớp F", alg: "U' R U' R' U2 R U' R'", tip: "Đưa góc lên thẳng thành cặp." },
-      { id: 34, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 34 — Góc trước, cạnh khớp R", alg: "U R U R' U2 R U R'", tip: "Đối xứng F2L 33." },
-      { id: 35, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 35 — Góc phải, cạnh đối", alg: "U' R U R' U F' U' F", tip: "Tách lên tầng U lắp qua F." },
-      { id: 36, group: "corner-slot", gName: "4. Góc trong khe (6)", name: "F2L 36 — Góc trước, cạnh đối", alg: "U2 R' F R F' U2 R U R'", tip: "Hedgeslammer lật cạnh." },
+
+      { id: 25, group: "corner-slot", gName: "3. Góc trong khe (6)", name: "F2L 25 — Góc đúng ở khe, cạnh khớp R", alg: "U' R' F R F' R U R'", tip: "Góc đúng dưới khe, cạnh ở tầng U." },
+      { id: 26, group: "corner-slot", gName: "3. Góc trong khe (6)", name: "F2L 26 — Góc đúng ở khe, cạnh khớp F", alg: "U R U' R' F R' F' R", tip: "Đưa góc lên + Sledgehammer." },
+      { id: 27, group: "corner-slot", gName: "3. Góc trong khe (6)", name: "F2L 27 — Góc ở khe (Trắng phải)", alg: "R U' R' U R U' R'", tip: "7 bước R-U mượt nhất." },
+      { id: 28, group: "corner-slot", gName: "3. Góc trong khe (6)", name: "F2L 28 — Góc ở khe (Trắng trước)", alg: "R U R' U' F R' F' R", tip: "Sexy + Sledgehammer." },
+      { id: 29, group: "corner-slot", gName: "3. Góc trong khe (6)", name: "F2L 29 — Góc ở khe (Trắng trước, F)", alg: "R' F R F' U R U' R'", tip: "Hedgeslammer + F2L 1." },
+      { id: 30, group: "corner-slot", gName: "3. Góc trong khe (6)", name: "F2L 30 — Góc ở khe (Trắng phải, nhanh)", alg: "R U R' U' R U R'", tip: "Lôi lên ghép luôn 7 bước." },
+
+      { id: 31, group: "edge-slot", gName: "4. Cạnh trong khe (6)", name: "F2L 31 — Cạnh lật trong khe, góc trắng lên", alg: "U' R' F R F' R U' R'", tip: "Cạnh kẹt ngược, góc ở U." },
+      { id: 32, group: "edge-slot", gName: "4. Cạnh trong khe (6)", name: "F2L 32 — Cạnh đúng trong khe, góc trắng lên", alg: "U R U' R' U R U' R' U R U' R'", tip: "Lặp tổ hợp 3 lần siêu dễ nhớ." },
+      { id: 33, group: "edge-slot", gName: "4. Cạnh trong khe (6)", name: "F2L 33 — Cạnh đúng, góc trắng phải", alg: "U' R U' R' U2 R U' R'", tip: "Ghép trực tiếp thành cặp." },
+      { id: 34, group: "edge-slot", gName: "4. Cạnh trong khe (6)", name: "F2L 34 — Cạnh đúng, góc trắng trước", alg: "U R U R' U2 R U R'", tip: "Đối xứng F2L 33." },
+      { id: 35, group: "edge-slot", gName: "4. Cạnh trong khe (6)", name: "F2L 35 — Cạnh lật, góc trắng phải", alg: "U' R U R' U F' U' F", tip: "Tách lên tầng U lắp qua F." },
+      { id: 36, group: "edge-slot", gName: "4. Cạnh trong khe (6)", name: "F2L 36 — Cạnh lật, góc trắng trước", alg: "U2 R' F R F' U2 R U R'", tip: "Hedgeslammer lật cạnh." },
+
       { id: 37, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 37 — Góc đúng, cạnh lật ngược", alg: "R2 U2 F R2 F' U2 R' U R'", tip: "Lật tại chỗ không xoay khối." },
-      { id: 38, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 38 — Cạnh đúng, góc phải", alg: "R U' R' U' R U R' U2 R U' R'", tip: "Lôi ra tách rồi lắp lại." },
-      { id: 39, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 39 — Cạnh đúng, góc trước", alg: "R U' R' U R U2 R' U R U' R'", tip: "Chỉ dùng R và U." },
-      { id: 40, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 40 — Cả 2 lật sai (Phải)", alg: "R U' R' F R U R' U' F' R U' R'", tip: "Tách + OLL chữ T + lắp." },
-      { id: 41, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 41 — Cả 2 lật sai (Trước)", alg: "R U R' U' R U' R' U2 y' R' U' R", tip: "Đẩy lên rồi xoay y' hoàn tất." }
+      { id: 38, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 38 — Cạnh đúng, góc trắng phải", alg: "R U' R' U' R U R' U2 R U' R'", tip: "Lôi ra tách rồi lắp lại." },
+      { id: 39, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 39 — Cạnh đúng, góc trắng trước", alg: "R U' R' U R U2 R' U R U' R'", tip: "Chỉ dùng R và U." },
+      { id: 40, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 40 — Cả 2 lật sai (Trắng phải)", alg: "R U' R' F R U R' U' F' R U' R'", tip: "Tách + OLL chữ T + lắp." },
+      { id: 41, group: "both-slot", gName: "5. Cả 2 trong khe (5)", name: "F2L 41 — Cả 2 lật sai (Trắng trước)", alg: "R U R' U' R U' R' U2 y' R' U' R", tip: "Đẩy lên rồi xoay y' hoàn tất." }
     ];
 
     const OLL_CASES = [
@@ -1780,13 +1604,10 @@
     ];
 
     // =========================================================================
-    // 6. QUẢN LÝ TIẾN ĐỘ ĐÃ THUỘC & RENDER LƯỜI THEO TAB (SIÊU MƯỢT)
+    // 6. TIẾN ĐỘ & RENDER LƯỜI THEO TAB + PRACTICE STUDIO 3D
     // =========================================================================
-    let learnedSet = new Set();
-    let practiceStats = {};
-    let solves = [];
-    let selectedQueueKeys = new Set();
-    let activeTab = "timer";
+    let learnedSet = new Set(), practiceStats = {}, solves = [];
+    let selectedQueueKeys = new Set(), activeTab = "timer";
     const dirtyTabs = { beginner: true, f2l: true, oll: true, pll: true };
 
     function renderActiveTabIfNeeded() {
@@ -1795,18 +1616,16 @@
       else if (activeTab === "oll" && dirtyTabs.oll) { renderCaseGrid("oll", OLL_CASES, "oll-grid", "oll-search"); dirtyTabs.oll = false; }
       else if (activeTab === "pll" && dirtyTabs.pll) { renderCaseGrid("pll", PLL_CASES, "pll-grid", "pll-search"); dirtyTabs.pll = false; }
     }
-
-    function markAllCaseTabsDirty() {
-      dirtyTabs.beginner = true; dirtyTabs.f2l = true; dirtyTabs.oll = true; dirtyTabs.pll = true;
-    }
+    function markAllCaseTabsDirty() { dirtyTabs.beginner = true; dirtyTabs.f2l = true; dirtyTabs.oll = true; dirtyTabs.pll = true; }
 
     function loadUserScopedData() {
       const lKey = getProfileStorageKey("cm_learned");
       const pKey = getProfileStorageKey("cm_pstats");
       const sKey = getProfileStorageKey("cm_solves");
-      learnedSet = lKey ? new Set(JSON.parse(localStorage.getItem(lKey) || "[]")) : new Set();
-      practiceStats = pKey ? JSON.parse(localStorage.getItem(pKey) || "{}") : {};
-      solves = sKey ? JSON.parse(localStorage.getItem(sKey) || "[]") : [];
+      learnedSet = lKey ? new Set(safeJSONParse(localStorage.getItem(lKey), [])) : new Set();
+      practiceStats = pKey ? safeJSONParse(localStorage.getItem(pKey), {}) : {};
+      solves = sKey ? safeJSONParse(localStorage.getItem(sKey), []) : [];
+      if (!Array.isArray(solves)) solves = [];
       selectedQueueKeys.clear();
       document.getElementById("floating-queue-bar").classList.remove("visible");
       updateProgressCounts();
@@ -1815,41 +1634,23 @@
       updateTimerUI();
     }
 
-    function saveLearned() {
-      const lKey = getProfileStorageKey("cm_learned");
-      if (lKey) localStorage.setItem(lKey, JSON.stringify([...learnedSet]));
-      updateProgressCounts();
-    }
-    function savePracticeStats() {
-      const pKey = getProfileStorageKey("cm_pstats");
-      if (pKey) localStorage.setItem(pKey, JSON.stringify(practiceStats));
-    }
+    function saveLearned() { const k = getProfileStorageKey("cm_learned"); if (k) localStorage.setItem(k, JSON.stringify([...learnedSet])); updateProgressCounts(); }
+    function savePracticeStats() { const k = getProfileStorageKey("cm_pstats"); if (k) localStorage.setItem(k, JSON.stringify(practiceStats)); }
 
-    // Cập nhật đúng thẻ bị bấm tại chỗ -> không vẽ lại toàn bộ danh sách!
     window.toggleLearned = function(key) {
       const isNowDone = !learnedSet.has(key);
-      if (isNowDone) learnedSet.add(key);
-      else learnedSet.delete(key);
+      if (isNowDone) learnedSet.add(key); else learnedSet.delete(key);
       saveLearned();
 
       const [type] = key.split("-");
-      if (type === "f2l" || type === "oll" || type === "pll") {
-        if (currentFilters[type] === "unlearned") {
-          dirtyTabs[type] = true;
-          renderActiveTabIfNeeded();
-          return;
-        }
+      if ((type === "f2l" || type === "oll" || type === "pll") && currentFilters[type] === "unlearned") {
+        dirtyTabs[type] = true; renderActiveTabIfNeeded(); return;
       }
-
       document.querySelectorAll(`.case-card[data-case-key="${key}"]`).forEach(card => {
         card.classList.toggle("learned", isNowDone);
         const btn = card.querySelector(".learn-toggle");
-        if (btn) {
-          btn.classList.toggle("done", isNowDone);
-          btn.textContent = isNowDone ? "Đã thuộc" : "Đã thuộc?";
-        }
+        if (btn) { btn.classList.toggle("done", isNowDone); btn.textContent = isNowDone ? "Đã thuộc" : "Đã thuộc?"; }
       });
-
       if (type !== activeTab && !(type === "beg" && activeTab === "beginner")) {
         dirtyTabs[type === "beg" ? "beginner" : type] = true;
       }
@@ -1873,13 +1674,10 @@
 
     window.toggleQueueSelect = function(key) {
       const isNowQueued = !selectedQueueKeys.has(key);
-      if (isNowQueued) selectedQueueKeys.add(key);
-      else selectedQueueKeys.delete(key);
-
+      if (isNowQueued) selectedQueueKeys.add(key); else selectedQueueKeys.delete(key);
       const bar = document.getElementById("floating-queue-bar");
       document.getElementById("queue-count").textContent = selectedQueueKeys.size;
       bar.classList.toggle("visible", selectedQueueKeys.size > 0);
-
       document.querySelectorAll(`.case-card[data-case-key="${key}"]`).forEach(card => {
         card.classList.toggle("selected-queue", isNowQueued);
         const cb = card.querySelector('input[type="checkbox"]');
@@ -1903,8 +1701,8 @@
 
     let practiceCube3D = null, practiceQueue = [], practiceIdx = 0, practiceModalOpen = false;
     let practiceAufRandom = false, practiceCurrentAuf = "", practiceHideSol = false;
-    let pTokens = [], pStepIdx = 0, pPlaying = false, pInitialCubeState = null;
-    let pTimerState = "idle", pHoldTimer = null, pRunRaf = null, pStartTime = 0, pBlockRelease = 0;
+    let pTokens = [], pAufOffset = 0, pStepIdx = 0, pPlaying = false, pStepping = false, pSessionToken = 0, pInitialCubeState = null;
+    let pTimerState = "idle", pHoldTimer = null, pRunRaf = 0, pStartTime = 0, pBlockRelease = 0;
 
     function pickRandomAuf() { const opts = ["", "U", "U'", "U2"]; return opts[Math.floor(Math.random() * opts.length)]; }
     function getSetupScramble(item) {
@@ -1936,7 +1734,8 @@
     }
 
     function closePracticeModal() {
-      pPlaying = false; practiceCube3D?.cancelAnim();
+      pSessionToken++; pPlaying = false; pStepping = false;
+      practiceCube3D?.cancelAnim(false);
       cancelAnimationFrame(pRunRaf); clearTimeout(pHoldTimer); pTimerState = "idle";
       practiceModalOpen = false;
       document.getElementById("practice-modal").classList.remove("open");
@@ -1947,8 +1746,10 @@
       const item = getCaseByKey(practiceQueue[practiceIdx]);
       if (!item) return;
       const solWrap = document.getElementById("p-solution-wrap");
-      const highlight = pStepIdx < pTokens.length ? pStepIdx : -1;
-      solWrap.innerHTML = renderAlgoBox(item.alg, "Công thức:", highlight) + (item.alt ? renderAlgoBox(item.alt, "Cách 2:") : "");
+      const algIdx = pStepIdx - pAufOffset;
+      const highlight = (algIdx >= 0 && pStepIdx < pTokens.length) ? algIdx : -1;
+      const aufNote = pAufOffset ? `<div style="font-size:0.78rem;color:var(--accent);font-weight:700;margin-bottom:4px;">Bước chỉnh U (AUF): <code>${pTokens[0]}</code> ${pStepIdx === 0 ? "(Đang chờ)" : "(Đã chỉnh)"}</div>` : "";
+      solWrap.innerHTML = aufNote + renderAlgoBox(item.alg, "Công thức:", highlight) + (item.alt ? renderAlgoBox(item.alt, "Cách 2:") : "");
       solWrap.classList.toggle("hidden-sol", practiceHideSol);
 
       const statusEl = document.getElementById("p-step-status");
@@ -1960,7 +1761,7 @@
     }
 
     function renderPracticeItem() {
-      pPlaying = false;
+      pSessionToken++; pPlaying = false; pStepping = false;
       const key = practiceQueue[practiceIdx];
       const item = getCaseByKey(key);
       if (!item) return;
@@ -1978,15 +1779,16 @@
       document.getElementById("p-scramble-box").innerHTML = renderAlgoBox(setupAlg, "Scramble:");
       document.getElementById("p-refresh-auf-btn").style.display = (practiceAufRandom && item.type !== "beg") ? "inline-flex" : "none";
 
-      pInitialCubeState = createCube("Y", "G", "R", "W", "O", "B");
+      pInitialCubeState = createCube("Y", "G", "O", "W", "R", "B");
       applyAlg(pInitialCubeState, setupAlg);
-      if (item.camWhite) practiceCube3D.setCamera(34, -36);
-      else practiceCube3D.setCamera(-26, -36);
+      practiceCube3D.setCamera(-26, -36);
       practiceCube3D.setState(pInitialCubeState);
 
       let playAlg = item.alg;
+      pAufOffset = 0;
       if (practiceAufRandom && practiceCurrentAuf && item.type !== "beg") {
         playAlg = invertAlg(practiceCurrentAuf) + " " + item.alg;
+        pAufOffset = 1;
       }
       pTokens = playAlg.trim().split(/\s+/).filter(Boolean);
       pStepIdx = 0;
@@ -2003,34 +1805,44 @@
     }
 
     async function stepForward3D() {
-      if (pStepIdx >= pTokens.length) return;
+      if (pStepping || pStepIdx >= pTokens.length) return;
+      const mySession = pSessionToken;
+      pStepping = true;
       const tok = pTokens[pStepIdx];
       updatePracticeStepUI();
-      await practiceCube3D.animateMove(tok, 240);
+      await practiceCube3D.animateMove(tok, 195);
+      pStepping = false;
+      if (mySession !== pSessionToken || !practiceModalOpen) return;
       pStepIdx++;
       updatePracticeStepUI();
     }
     async function stepBack3D() {
-      if (pStepIdx <= 0) return;
+      if (pStepping || pStepIdx <= 0) return;
+      const mySession = pSessionToken;
       pPlaying = false;
+      pStepping = true;
       pStepIdx--;
-      await practiceCube3D.animateMove(invertAlg(pTokens[pStepIdx]), 200);
+      await practiceCube3D.animateMove(invertAlg(pTokens[pStepIdx]), 175);
+      pStepping = false;
+      if (mySession !== pSessionToken || !practiceModalOpen) return;
       updatePracticeStepUI();
     }
     async function togglePlay3D() {
       if (pPlaying) { pPlaying = false; updatePracticeStepUI(); return; }
+      if (pStepping) return;
+      const mySession = pSessionToken;
       if (pStepIdx >= pTokens.length) { practiceCube3D.setState(pInitialCubeState); pStepIdx = 0; }
       pPlaying = true;
       updatePracticeStepUI();
-      while (pPlaying && pStepIdx < pTokens.length && practiceModalOpen) {
+      while (pPlaying && pStepIdx < pTokens.length && practiceModalOpen && mySession === pSessionToken) {
         await stepForward3D();
-        if (pPlaying && pStepIdx < pTokens.length) await new Promise(r => setTimeout(r, 120));
+        if (mySession !== pSessionToken) return;
+        if (pPlaying && pStepIdx < pTokens.length) await new Promise(r => setTimeout(r, 100));
       }
-      pPlaying = false;
-      updatePracticeStepUI();
+      if (mySession === pSessionToken) { pPlaying = false; updatePracticeStepUI(); }
     }
 
-    document.getElementById("p-3d-reset").addEventListener("click", () => { pPlaying = false; pStepIdx = 0; practiceCube3D.setState(pInitialCubeState); updatePracticeStepUI(); });
+    document.getElementById("p-3d-reset").addEventListener("click", () => { pSessionToken++; pPlaying = false; pStepping = false; pStepIdx = 0; practiceCube3D.setState(pInitialCubeState); updatePracticeStepUI(); });
     document.getElementById("p-3d-next").addEventListener("click", () => { pPlaying = false; stepForward3D(); });
     document.getElementById("p-3d-prev").addEventListener("click", stepBack3D);
     document.getElementById("p-3d-play").addEventListener("click", togglePlay3D);
@@ -2039,11 +1851,7 @@
     document.getElementById("p-prev-btn").addEventListener("click", () => { practiceIdx = (practiceIdx - 1 + practiceQueue.length) % practiceQueue.length; renderPracticeItem(); });
     document.getElementById("p-next-btn").addEventListener("click", () => { practiceIdx = (practiceIdx + 1) % practiceQueue.length; renderPracticeItem(); });
     document.getElementById("p-rand-btn").addEventListener("click", () => {
-      if (practiceQueue.length > 1) {
-        let next = practiceIdx;
-        while (next === practiceIdx) next = Math.floor(Math.random() * practiceQueue.length);
-        practiceIdx = next;
-      }
+      if (practiceQueue.length > 1) { let n = practiceIdx; while (n === practiceIdx) n = Math.floor(Math.random() * practiceQueue.length); practiceIdx = n; }
       renderPracticeItem();
     });
     document.getElementById("p-auf-btn").addEventListener("click", () => {
@@ -2058,13 +1866,9 @@
       document.getElementById("p-solution-wrap").classList.toggle("hidden-sol", practiceHideSol);
     });
     document.getElementById("p-mark-done-btn").addEventListener("click", () => {
-      const key = practiceQueue[practiceIdx];
-      const wasDone = learnedSet.has(key);
+      const key = practiceQueue[practiceIdx], wasDone = learnedSet.has(key);
       toggleLearned(key);
-      if (!wasDone) {
-        showToast("Đã đánh dấu thuộc");
-        if (practiceQueue.length > 1) practiceIdx = (practiceIdx + 1) % practiceQueue.length;
-      }
+      if (!wasDone) { showToast("Đã đánh dấu thuộc"); if (practiceQueue.length > 1) practiceIdx = (practiceIdx + 1) % practiceQueue.length; }
       renderPracticeItem();
     });
 
@@ -2118,21 +1922,19 @@
     }
 
     let currentBegPart = "all";
-
     function renderBeginner() {
       const container = document.getElementById("beginner-content");
       let html = "";
-
       if (currentBegPart === "all" || currentBegPart === "notation") {
         html += `
           <div class="glass part-card">
             <div class="part-head">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <span class="part-badge">Hướng dẫn trước khi giải</span>
-                <h2 style="font-size:1.15rem;font-weight:800;">Quy Ước Ký Hiệu & Hướng Xoay Chuẩn</h2>
+                <h2 style="font-size:1.15rem;font-weight:800;">Quy Ước Ký Hiệu & Hệ Màu Chuẩn WCA</h2>
               </div>
             </div>
-            <p style="color:var(--text-muted);font-size:0.92rem;">6 viên Tâm ở chính giữa mỗi mặt là cố định (Trắng đối Vàng, Xanh lá đối Xanh dương, Đỏ đối Cam). Chữ cái thường xoay thuận kim đồng hồ, dấu nháy (<code>'</code>) xoay ngược lại, số <code>2</code> xoay 2 lần.</p>
+            <p style="color:var(--text-muted);font-size:0.92rem;">6 viên Tâm là cố định: Trắng đối Vàng, Xanh lá đối Xanh dương, Đỏ đối Cam. Khi đặt Vàng lên trên và Xanh lá phía trước: bên phải là Cam, bên trái là Đỏ, đáy là Trắng. Dấu nháy (<code>'</code>) là xoay ngược lại, số <code>2</code> là xoay 2 lần.</p>
             <div class="notation-grid">
               ${[
                 ["R / R'", "Mặt Phải (Right)", "R: Đẩy lên | R': Kéo xuống"],
@@ -2154,19 +1956,13 @@
           </div>
         `;
       }
-
       if (currentBegPart !== "notation") {
         const list = currentBegPart === "all" ? BEGINNER_CASES : BEGINNER_CASES.filter(c => c.part === currentBegPart);
         let lastPart = "";
         html += `<div class="cases-grid">`;
         for (const c of list) {
-          if (c.pName !== lastPart) {
-            lastPart = c.pName;
-            html += `<div class="group-divider"><span>${c.pName}</span></div>`;
-          }
-          const key = "beg-" + c.id;
-          const isDone = learnedSet.has(key);
-          const isQueued = selectedQueueKeys.has(key);
+          if (c.pName !== lastPart) { lastPart = c.pName; html += `<div class="group-divider"><span>${c.pName}</span></div>`; }
+          const key = "beg-" + c.id, isDone = learnedSet.has(key), isQueued = selectedQueueKeys.has(key);
           html += `
             <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}" data-case-key="${key}">
               <div class="case-top">
@@ -2174,9 +1970,7 @@
                 <div class="case-meta">
                   <div class="case-badges">
                     <span class="badge">${c.part.toUpperCase()}</span>
-                    <button class="learn-toggle ${isDone ? "done" : ""}" onclick="toggleLearned('${key}')">
-                      ${isDone ? "Đã thuộc" : "Đã thuộc?"}
-                    </button>
+                    <button class="learn-toggle ${isDone ? "done" : ""}" onclick="toggleLearned('${key}')">${isDone ? "Đã thuộc" : "Đã thuộc?"}</button>
                   </div>
                   <div class="case-title">${c.name}</div>
                   <div class="case-tip">${c.tip}</div>
@@ -2184,10 +1978,7 @@
               </div>
               ${renderAlgoBox(c.alg)}
               <div class="case-actions-row">
-                <label class="select-check">
-                  <input type="checkbox" ${isQueued ? "checked" : ""} onchange="toggleQueueSelect('${key}')" />
-                  Chọn nhiều
-                </label>
+                <label class="select-check"><input type="checkbox" ${isQueued ? "checked" : ""} onchange="toggleQueueSelect('${key}')" />Chọn nhiều</label>
                 <button class="fluent-btn primary" onclick="openPracticeByKey('${key}')">Học & Giải 3D</button>
               </div>
             </div>
@@ -2234,13 +2025,8 @@
       let html = "", lastGroup = "";
       const showGroupHeaders = !(type === "oll" && ollSortByNum);
       for (const c of filtered) {
-        if (showGroupHeaders && c.gName !== lastGroup) {
-          lastGroup = c.gName;
-          html += `<div class="group-divider"><span>${c.gName}</span></div>`;
-        }
-        const key = `${type}-${c.id}`;
-        const isDone = learnedSet.has(key);
-        const isQueued = selectedQueueKeys.has(key);
+        if (showGroupHeaders && c.gName !== lastGroup) { lastGroup = c.gName; html += `<div class="group-divider"><span>${c.gName}</span></div>`; }
+        const key = `${type}-${c.id}`, isDone = learnedSet.has(key), isQueued = selectedQueueKeys.has(key);
         html += `
           <div class="glass case-card ${isDone ? "learned" : ""} ${isQueued ? "selected-queue" : ""}" data-case-key="${key}">
             <div class="case-top">
@@ -2249,9 +2035,7 @@
                 <div class="case-badges">
                   <span class="badge">${type.toUpperCase()} ${c.id}</span>
                   ${c.twoLook ? `<span class="badge badge-2look">2-Look</span>` : ""}
-                  <button class="learn-toggle ${isDone ? "done" : ""}" onclick="toggleLearned('${key}')">
-                    ${isDone ? "Đã thuộc" : "Đã thuộc?"}
-                  </button>
+                  <button class="learn-toggle ${isDone ? "done" : ""}" onclick="toggleLearned('${key}')">${isDone ? "Đã thuộc" : "Đã thuộc?"}</button>
                 </div>
                 <div class="case-title">${c.name}</div>
                 <div class="case-tip">${c.tip}</div>
@@ -2260,10 +2044,7 @@
             ${renderAlgoBox(c.alg)}
             ${c.alt ? renderAlgoBox(c.alt, "Cách 2:") : ""}
             <div class="case-actions-row">
-              <label class="select-check">
-                <input type="checkbox" ${isQueued ? "checked" : ""} onchange="toggleQueueSelect('${key}')" />
-                Chọn nhiều
-              </label>
+              <label class="select-check"><input type="checkbox" ${isQueued ? "checked" : ""} onchange="toggleQueueSelect('${key}')" />Chọn nhiều</label>
               <button class="fluent-btn primary" onclick="openPracticeByKey('${key}')">Học & Giải 3D</button>
             </div>
           </div>
@@ -2272,23 +2053,12 @@
       grid.innerHTML = html;
     }
 
-    function debounce(fn, delay = 140) {
-      let timer;
-      return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); };
-    }
-
-    const CASE_MAP = {
-      f2l: [F2L_CASES, "f2l-grid", "f2l-search"],
-      oll: [OLL_CASES, "oll-grid", "oll-search"],
-      pll: [PLL_CASES, "pll-grid", "pll-search"]
-    };
+    function debounce(fn, delay = 140) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), delay); }; }
+    const CASE_MAP = { f2l: [F2L_CASES, "f2l-grid", "f2l-search"], oll: [OLL_CASES, "oll-grid", "oll-search"], pll: [PLL_CASES, "pll-grid", "pll-search"] };
 
     ["f2l", "oll", "pll"].forEach(type => {
       const [data, gId, sId] = CASE_MAP[type];
-      document.getElementById(sId).addEventListener("input", debounce(() => {
-        renderCaseGrid(type, data, gId, sId);
-        dirtyTabs[type] = false;
-      }, 130));
+      document.getElementById(sId).addEventListener("input", debounce(() => { renderCaseGrid(type, data, gId, sId); dirtyTabs[type] = false; }, 130));
       document.getElementById(`${type}-filters`).addEventListener("click", e => {
         const btn = e.target.closest(".pill-btn");
         if (!btn) return;
@@ -2308,15 +2078,14 @@
     });
 
     // =========================================================================
-    // 8. ĐỒNG HỒ BẤM GIÂY + RUBIK 3D SCRAMBLE PREVIEW
+    // 8. ĐỒNG HỒ BẤM GIÂY + RUBIK 3D SCRAMBLE CHUẨN WCA
     // =========================================================================
     let currentScramble = "", showScrambleDirs = true, useInspection = false, timer3DCube = null;
-    let timerState = "idle", holdTimer = null, runRaf = null, inspectInterval = null, startTime = 0, inspectStart = 0, pendingPenalty = "", blockReleaseUntil = 0;
+    let timerState = "idle", holdTimer = null, runRaf = 0, inspectInterval = null, startTime = 0, inspectStart = 0, pendingPenalty = "", blockReleaseUntil = 0;
 
     function generateScramble(len = 20) {
       const faces = ["U", "D", "R", "L", "F", "B"], axis = { U:0, D:0, R:1, L:1, F:2, B:2 }, mods = ["", "'", "2"];
-      const out = [];
-      let prev = -1, prev2 = -1;
+      const out = []; let prev = -1, prev2 = -1;
       for (let i = 0; i < len; i++) {
         let f;
         while (true) {
@@ -2371,7 +2140,7 @@
       document.getElementById("solve-list").innerHTML = solves.slice(0, 80).map((s, idx) => `
         <div class="solve-item">
           <span class="solve-idx">#${solves.length - idx}</span>
-          <span class="solve-time" title="${s.scramble}">${formatSolveDisplay(s)}</span>
+          <span class="solve-time" title="${escapeHtml(s.scramble)}">${formatSolveDisplay(s)}</span>
           <div class="solve-btns">
             <button class="mini-btn ${s.penalty === "+2" ? "active-warn" : ""}" onclick="togglePenalty(${idx}, '+2')">+2</button>
             <button class="mini-btn ${s.penalty === "DNF" ? "active-danger" : ""}" onclick="togglePenalty(${idx}, 'DNF')">DNF</button>
@@ -2500,7 +2269,7 @@
     document.getElementById("last-del-btn").addEventListener("click", () => { deleteSolve(0); digitsEl.textContent = solves[0] ? formatSolveDisplay(solves[0]) : "0.00"; });
 
     // =========================================================================
-    // 9. ĐIỀU HƯỚNG TAB (LAZY RENDER), THEME & KHỞI TẠO
+    // 9. ĐIỀU HƯỚNG TAB, THEME & KHỞI TẠO
     // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
