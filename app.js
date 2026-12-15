@@ -5,6 +5,15 @@ var CHANGELOG_LIST = [
     tag: "Mới nhất",
     title: "Bug",
     items: [
+      "oh my god shit bug update soon pls wait!!!"
+    ]
+  },
+    {
+    version: "v2.1",
+    date: "02/05/2025",
+    tag: "Mới nhất",
+    title: "Bug",
+    items: [
       "-- Have some bug bruh...",
     "-- Nếu bạn thấy bug xin report pls report qua zalo nha -("
     ]
